@@ -30,7 +30,7 @@ import com.arquivix.notas.nfse.transport.Result;
 
 Arquivix Notas arquivix = Arquivix Notas.builder()
     .apiKey("arquivix_test_...")            // or set ARQUIVIX_API_KEY
-    // .baseUrl("https://api.notas.arquivix.com") // default; also read from ARQUIVIX_BASE_URL
+    // .baseUrl("https://api-notas.arquivix.com") // default; also read from ARQUIVIX_BASE_URL
     .build();
 
 Result<Paginated<Company>> result = arquivix.companies().list(10, null).join();
@@ -251,7 +251,7 @@ Changing plans and the billing portal exist only in the dashboard, so they are n
 
 ## Configuration
 
-`Arquivix.builder()` options: `apiKey` (or `ARQUIVIX_API_KEY`), `baseUrl` (or `ARQUIVIX_BASE_URL`, default `https://api.notas.arquivix.com`), `prefix` (default `v1`), `timeout` (default 30s) and `allowInsecureHttp` (`http://` is only accepted for loopback and private hosts unless enabled). Keys are `arquivix_test_...` or `arquivix_live_...` and belong to one account and environment; the key decides the environment.
+`Arquivix.builder()` options: `apiKey` (or `ARQUIVIX_API_KEY`), `baseUrl` (or `ARQUIVIX_BASE_URL`, default `https://api-notas.arquivix.com`), `prefix` (default `v1`), `timeout` (default 30s) and `allowInsecureHttp` (`http://` is only accepted for loopback and private hosts unless enabled). Keys are `arquivix_test_...` or `arquivix_live_...` and belong to one account and environment; the key decides the environment.
 
 ## Development
 

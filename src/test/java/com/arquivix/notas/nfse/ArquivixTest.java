@@ -10,7 +10,7 @@ class ArquivixTest {
 
 	@Test
 	void buildsWithExplicitApiKey() {
-		Arquivix arquivix = Arquivix.builder().apiKey(TestHarness.API_KEY).baseUrl("https://api.notas.arquivix.com").build();
+		Arquivix arquivix = Arquivix.builder().apiKey(TestHarness.API_KEY).baseUrl("https://api-notas.arquivix.com").build();
 		assertThat(arquivix.companies()).isNotNull();
 		assertThat(arquivix.certificates()).isNotNull();
 		assertThat(arquivix.invoices()).isNotNull();

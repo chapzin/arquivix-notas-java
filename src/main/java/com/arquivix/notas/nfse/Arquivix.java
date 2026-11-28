@@ -32,7 +32,7 @@ import com.arquivix.notas.nfse.transport.HttpTransport;
  * <pre>{@code
  * Arquivix arquivix = Arquivix.builder()
  *     .apiKey("arquivix_test_xxx")            // or set ARQUIVIX_API_KEY
- *     .baseUrl("https://api.notas.arquivix.com")   // default; or set ARQUIVIX_BASE_URL
+ *     .baseUrl("https://api-notas.arquivix.com")   // default; or set ARQUIVIX_BASE_URL
  *     .build();
  *
  * Result<Paginated<Company>> result = arquivix.companies().list(10, null).join();
@@ -44,7 +44,7 @@ import com.arquivix.notas.nfse.transport.HttpTransport;
  */
 public final class Arquivix {
 
-	public static final String DEFAULT_BASE_URL = "https://api.notas.arquivix.com";
+	public static final String DEFAULT_BASE_URL = "https://api-notas.arquivix.com";
 	public static final String DEFAULT_PREFIX = "v1";
 
 	private final CompaniesResource companies;
