@@ -13,7 +13,7 @@ import javax.crypto.spec.SecretKeySpec;
  *
  * <p>Arquivix signs webhook deliveries with HMAC-SHA256 over the <b>raw</b> request body, using the
  * secret returned once at webhook creation. The signature arrives in the
- * {@code X-Corbo-Signature: sha256=<hex>} header. Compare in constant time with
+ * {@code X-Arquivix-Signature: sha256=<hex>} header. Compare in constant time with
  * {@link MessageDigest#isEqual}.
  */
 public final class ArquivixWebhooks {
@@ -24,13 +24,13 @@ public final class ArquivixWebhooks {
 	private ArquivixWebhooks() {}
 
 	/**
-	 * Verifies a {@code X-Corbo-Signature} header against the raw body and the webhook secret.
+	 * Verifies a {@code X-Arquivix-Signature} header against the raw body and the webhook secret.
 	 *
 	 * <p>Pass the raw bytes exactly as received — re-serializing the body will change the HMAC and
 	 * verification will fail.
 	 *
 	 * @param rawBody the raw request body bytes
-	 * @param signatureHeader the {@code X-Corbo-Signature} header value ({@code sha256=<hex>});
+	 * @param signatureHeader the {@code X-Arquivix-Signature} header value ({@code sha256=<hex>});
 	 *     {@code null}/malformed values return {@code false}
 	 * @param secret the webhook secret returned at creation
 	 * @return {@code true} when the signature matches, compared in constant time
