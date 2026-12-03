@@ -24,7 +24,7 @@ public final class InvoicePackageResource {
 	}
 
 	/**
-	 * Downloads the ZIP of a month ({@code YYYY-MM}), at most 500 notes (else {@code PACKAGE_TOO_LARGE}).
+	 * Downloads the ZIP of a month ({@code YYYY-MM}), at most 500 notes (else {@code ERROR_PACKAGE_TOO_LARGE}).
 	 * {@code include} is a comma-separated list of {@code xml} and {@code pdf}; {@code null} means
 	 * both. {@code resumo.csv} is the last file of the ZIP: a ZIP without it is incomplete.
 	 */

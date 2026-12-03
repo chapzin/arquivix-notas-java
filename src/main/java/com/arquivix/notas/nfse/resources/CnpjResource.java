@@ -17,8 +17,8 @@ public final class CnpjResource {
 	}
 
 	/**
-	 * Looks up the registration data of a CNPJ (digits or formatted). Answers {@code CNPJ_INVALID} for
-	 * a malformed number and {@code CNPJ_LOOKUP_UNAVAILABLE} when the registry is down.
+	 * Looks up the registration data of a CNPJ (digits or formatted). Answers {@code ERROR_CNPJ_INVALID} for
+	 * a malformed number and {@code ERROR_CNPJ_LOOKUP_UNAVAILABLE} when the registry is down.
 	 */
 	public CompletableFuture<Result<CnpjProfile>> lookup(String cnpj) {
 		return http.request(

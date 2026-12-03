@@ -27,7 +27,7 @@ public final class DpsSequenceResource {
 
 	/**
 	 * Continues the numbering from the last note issued elsewhere: the next note uses {@code
-	 * lastNumber + 1}. Answers {@code DPS_NUMBER_BELOW_CURRENT} for a number below the current one.
+	 * lastNumber + 1}. Answers {@code ERROR_DPS_NUMBER_BELOW_CURRENT} for a number below the current one.
 	 */
 	public CompletableFuture<Result<DpsSequence>> set(String companyId, SetDpsSequence params) {
 		return http.request(HttpMethod.PUT, path(companyId), params, null, null, UnwrapMode.DATA,
