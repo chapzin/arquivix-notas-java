@@ -25,6 +25,7 @@ public record Invoice(
 	EmailSnapshot emailSnapshot,
 	String emailStatus,
 	String environment,
+	ExplainedError explainedError,
 	String externalId,
 	String fiscalProvider,
 	String fiscalSchemaVersion,
@@ -37,6 +38,7 @@ public record Invoice(
 	String lastErrorMessage,
 	String lastErrorProvider,
 	Long nfseNumber,
+	String paidAt,
 	String portalFlag,
 	String scheduledFor,
 	ServiceSnapshot serviceSnapshot,
@@ -46,7 +48,8 @@ public record Invoice(
 	String substitutionDescription,
 	Map<String, Object> taxSnapshot,
 	String tenantId,
-	String updatedAt) {
+	String updatedAt,
+	String viewedAt) {
 
 	/**
 	 * Whether the e-mail to the customer was requested.

@@ -8,9 +8,9 @@
 - **Webhook signature check** in constant time.
 - Built on `java.net.http.HttpClient` and Jackson. Library only, no CLI.
 
-Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Em português: [README.pt-BR.md](README.pt-BR.md).
+Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
-Full API reference: <https://notas.arquivix.com/en/docs>. OpenAPI contract (0.4.0, 129 operations): <https://notas.arquivix.com/openapi.json>.
+Full API reference: <https://notas.arquivix.com/en/docs>. OpenAPI contract (0.4.0, 138 operations): <https://notas.arquivix.com/openapi.json>.
 
 ## Install
 
@@ -18,7 +18,7 @@ Full API reference: <https://notas.arquivix.com/en/docs>. OpenAPI contract (0.4.
 <dependency>
   <groupId>com.arquivix.notas</groupId>
   <artifactId>arquivix-notas</artifactId>
-  <version>0.4.0</version>
+  <version>0.5.0</version>
 </dependency>
 ```
 
@@ -185,14 +185,30 @@ arquivix.invoices().numberGaps("nfe", companyId);
 arquivix.cte().readiness(companyId);
 ```
 
-### Suggest a service code (preview)
+### Suggest a service code
 
-`serviceCodes().suggest` follows `GET /service-codes/suggest`, which is not in the published contract yet; until it is, the API may answer `404`.
+`serviceCodes().suggest` (`GET /service-codes/suggest`) suggests national service codes (cTribNac) for a description in everyday words.
 
 ```java
 ServiceCodeSuggestion s = ((Result.Ok<ServiceCodeSuggestion>) arquivix.serviceCodes()
         .suggest("website development", companyId).join()).data();
 // s.candidatos().get(0).cTribNac(), descricao(), confianca(); s.avisoMei() for a MEI company
+```
+
+### Receive by Pix
+
+Save the company Pix key once: every authorized note then carries a static Pix (BR Code) of its net amount. The Pix is static, by the company key: there is no automatic reconciliation, and a note is marked paid by hand. A key that is not the company CNPJ needs `declaredByOwner: true`.
+
+```java
+arquivix.companies().setPixKey(companyId, new SetPixKeyParams("cnpj", "12345678000195", null)).join();
+InvoicePix pix = ((Result.Ok<InvoicePix>) arquivix.invoices().pix(invoiceId).join()).data(); // copiaECola(), amount()
+arquivix.invoices().markPaid(invoiceId).join(); // paidAt; unmarkPaid undoes it
+```
+
+### E-mail preferences
+
+```java
+arquivix.emailPreferences().update(false).join();
 ```
 
 ### Cancel an invoice
@@ -287,13 +303,14 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 
 ## Resources
 
-All 129 operations of the contract are covered (`OperationCoverageTest` checks it against `src/test/resources/openapi.json`).
+All 138 operations of the contract are covered (`OperationCoverageTest` checks it against `src/test/resources/openapi.json`).
 
-- **companies**: create, get, update, remove, list, iterate, revenueSummary, getNfeSettings, updateNfeSettings
+- **companies**: create, get, update, remove, list, iterate, revenueSummary, getNfeSettings, updateNfeSettings, getPixKey, setPixKey, deletePixKey
 - **certificates**: upload, list, remove, procurador
-- **invoices**: create, createBatch, calculate, get, list, iterate, events, pdf, xml, downloadUrl, sendEmail, cancel, substitute, overview, review; NF-e/NFC-e: createNfe, validate, getByExternalId, resubmit, correct, discard, sync, eventXml, numbering, numberGaps, createInutilization, listInutilizations, inutilizationXml
+- **invoices**: create, createBatch, calculate, get, list, iterate, events, pdf, xml, downloadUrl, sendEmail, cancel, substitute, overview, review; NF-e/NFC-e: createNfe, validate, getByExternalId, resubmit, correct, discard, sync, eventXml, numbering, numberGaps, createInutilization, listInutilizations, inutilizationXml, pix, markPaid, unmarkPaid
 - **cte**: readiness, create, list, iterate, get, resubmit, cancel, correct, discard, sync, events, eventXml, pdf, xml
-- **serviceCodes**: suggest (preview, outside the contract)
+- **serviceCodes**: suggest
+- **emailPreferences**: get, update
 - **schedules**: list, iterate, get, update, pause, resume, cancel, listRuns, iterateRuns
 - **imports**: start, list, get, emit, listRows, iterateRows, updateRow, discard, downloadTemplate, downloadErrors
 - **customers**: search, iterate, get, update, remove; **cnpj**: lookup; **serviceFavorites**: list, create, remove

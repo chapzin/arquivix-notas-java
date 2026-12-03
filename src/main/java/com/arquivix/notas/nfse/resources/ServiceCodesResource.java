@@ -7,10 +7,7 @@ import com.arquivix.notas.nfse.transport.Result;
 import com.arquivix.notas.nfse.transport.UnwrapMode;
 import com.arquivix.notas.nfse.types.ServiceCodeSuggestion;
 
-/**
- * Service code suggestion. Preview: {@code GET /service-codes/suggest} is not in the published contract
- * yet; until it is, the API may answer {@code 404}.
- */
+/** National service code (cTribNac) suggestions for a description in everyday words. */
 public final class ServiceCodesResource {
 
 	private final HttpTransport http;

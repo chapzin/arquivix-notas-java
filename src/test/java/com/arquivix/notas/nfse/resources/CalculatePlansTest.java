@@ -93,7 +93,7 @@ class CalculatePlansTest extends TestHarness {
 
 	@Test
 	void subscribableEventsExcludeWebhookTest() {
-		assertThat(Webhook.WEBHOOK_EVENTS).hasSize(50);
+		assertThat(Webhook.WEBHOOK_EVENTS).hasSize(51);
 		assertThat(Webhook.WEBHOOK_EVENTS)
 				.contains(
 						"nfse.invoice.fiscal_discrepancy",

@@ -67,5 +67,6 @@ public record Webhook(
 					"cte.document.manual_review",
 					"cte.document.cancelled",
 					"cte.document.cancellation_rejected",
-					"cte.document.corrected");
+					"cte.document.corrected",
+					"nfse.invoice.viewed");
 }

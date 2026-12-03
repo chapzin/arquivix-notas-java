@@ -18,6 +18,7 @@ import java.util.regex.Pattern;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.RecordedRequest;
 import org.junit.jupiter.api.Test;
+import com.arquivix.notas.nfse.types.SetPixKeyParams;
 import com.arquivix.notas.nfse.Arquivix;
 import com.arquivix.notas.nfse.TestHarness;
 import com.arquivix.notas.nfse.types.CompanyCreateParams;
@@ -42,7 +43,7 @@ import com.arquivix.notas.nfse.types.UpsertFiscalProfile;
 import com.arquivix.notas.nfse.types.WebhookCreateParams;
 
 /**
- * Contract coverage: loads the vendored {@code openapi.json} (contract 0.4.0, 129 operations) and checks that every
+ * Contract coverage: loads the vendored {@code openapi.json} (contract 0.4.0, 138 operations) and checks that every
  * {@code operationId} is implemented and that calling the SDK method sends the HTTP method and path
  * the contract declares, with the {@code x-api-key} header, the required query parameters and the
  * {@code Idempotency-Key} header on the operations that take it.
@@ -217,6 +218,16 @@ class OperationCoverageTest extends TestHarness {
 		op("companies_getNfeSettings", "companies().getNfeSettings", c -> c.companies().getNfeSettings(ID, "sefaz"));
 		op("companies_updateNfeSettings", "companies().updateNfeSettings",
 				c -> c.companies().updateNfeSettings(ID, Map.of("nfeSeries", 1)));
+		op("companies_getPixKey", "companies().getPixKey", c -> c.companies().getPixKey(ID));
+		op("companies_setPixKey", "companies().setPixKey",
+				c -> c.companies().setPixKey(ID, new SetPixKeyParams("cnpj", "12345678000195", null)));
+		op("companies_deletePixKey", "companies().deletePixKey", c -> c.companies().deletePixKey(ID));
+		op("emailPreferences_get", "emailPreferences().get", c -> c.emailPreferences().get());
+		op("emailPreferences_update", "emailPreferences().update", c -> c.emailPreferences().update(false));
+		op("invoices_getPix", "invoices().pix", c -> c.invoices().pix(ID));
+		op("invoices_markPaid", "invoices().markPaid", c -> c.invoices().markPaid(ID));
+		op("invoices_unmarkPaid", "invoices().unmarkPaid", c -> c.invoices().unmarkPaid(ID));
+		op("serviceCodes_suggest", "serviceCodes().suggest", c -> c.serviceCodes().suggest("sites", ID));
 		op("companies_revenueSummary", "companies().revenueSummary", c -> c.companies().revenueSummary(ID, 2026));
 		op("cte_list", "cte().list", c -> c.cte().list(ID, "authorized", 10, "c1"));
 		op("cte_create", "cte().create", c -> c.cte().create(Map.of("companyId", ID), "key-1"));
@@ -278,9 +289,9 @@ class OperationCoverageTest extends TestHarness {
 	}
 
 	@Test
-	void theContractIsVersion040With129Operations() throws Exception {
+	void theContractIsVersion040With138Operations() throws Exception {
 		assertThat(spec().get("info").get("version").asText()).isEqualTo("0.4.0");
-		assertThat(operations()).hasSize(129);
+		assertThat(operations()).hasSize(138);
 	}
 
 	@Test

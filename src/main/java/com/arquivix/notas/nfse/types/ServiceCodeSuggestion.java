@@ -3,7 +3,7 @@ package com.arquivix.notas.nfse.types;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
-/** National service codes suggested for a description (preview). */
+/** National service codes suggested for a description. */
 public record ServiceCodeSuggestion(
 		List<Candidate> candidatos, @JsonProperty("aviso_mei") MeiWarning avisoMei) {
 

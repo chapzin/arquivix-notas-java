@@ -23,7 +23,8 @@ public record InvoiceCalculation(
 		List<JsonNode> warnings,
 		List<PendingField> pendingFields,
 		Blocking blocking,
-		List<JsonNode> trace) {
+		List<JsonNode> trace,
+		List<Pendency> pendencias) {
 
 	/** One tax. {@code rate} is {@code null} on {@code ibsTotal}, which sums the state and municipal IBS. */
 	public record TaxAmount(String base, String rate, String amount) {}

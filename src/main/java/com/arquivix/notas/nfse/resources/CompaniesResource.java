@@ -17,6 +17,8 @@ import com.arquivix.notas.nfse.types.Company;
 import com.arquivix.notas.nfse.types.CompanyCreateParams;
 import com.arquivix.notas.nfse.types.CompanyUpdateParams;
 import com.arquivix.notas.nfse.types.Paginated;
+import com.arquivix.notas.nfse.types.PixKey;
+import com.arquivix.notas.nfse.types.SetPixKeyParams;
 
 /** Companies (emitters) operations. */
 public final class CompaniesResource {
@@ -82,6 +84,27 @@ public final class CompaniesResource {
 	public CompletableFuture<Result<RevenueSummary>> revenueSummary(String id, Integer year) {
 		return http.request(HttpMethod.GET, BASE + "/" + encode(id) + "/revenue-summary", null,
 				Query.of("year", year), null, UnwrapMode.DATA, RevenueSummary.class);
+	}
+
+	/** Pix key of the company; {@code data} is {@code null} when it has none. */
+	public CompletableFuture<Result<PixKey>> getPixKey(String id) {
+		return http.request(HttpMethod.GET, BASE + "/" + encode(id) + "/pix-key", null, null, null, UnwrapMode.DATA,
+				PixKey.class);
+	}
+
+	/**
+	 * Saves the key printed on the notes as a static Pix (no automatic reconciliation). A key that is not the CNPJ of
+	 * the company needs {@code declaredByOwner = true}.
+	 */
+	public CompletableFuture<Result<PixKey>> setPixKey(String id, SetPixKeyParams params) {
+		return http.request(HttpMethod.PUT, BASE + "/" + encode(id) + "/pix-key", params, null, null, UnwrapMode.DATA,
+				PixKey.class);
+	}
+
+	/** Removes the Pix key; the notes stop carrying the Pix code. */
+	public CompletableFuture<Result<JsonNode>> deletePixKey(String id) {
+		return http.request(HttpMethod.DELETE, BASE + "/" + encode(id) + "/pix-key", null, null, null, UnwrapMode.DATA,
+				JsonNode.class);
 	}
 
 	/** NF-e and NFC-e settings of a company; {@code check} {@code "sefaz"} asks the SEFAZ again. */

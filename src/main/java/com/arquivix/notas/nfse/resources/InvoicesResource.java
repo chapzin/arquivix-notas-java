@@ -1,5 +1,6 @@
 package com.arquivix.notas.nfse.resources;
 
+import com.arquivix.notas.nfse.types.InvoicePix;
 import com.arquivix.notas.nfse.types.NfeInutilizationParams;
 import com.arquivix.notas.nfse.types.NfeLastNumber;
 import com.arquivix.notas.nfse.types.NfeNumberGap;
@@ -324,6 +325,24 @@ public final class InvoicesResource {
 	public CompletableFuture<Result<JsonNode>> correct(String id, String correction) {
 		return http.request(HttpMethod.POST, BASE + "/" + encode(id) + "/corrections",
 				Map.of("correction", correction), null, null, UnwrapMode.DATA, JsonNode.class);
+	}
+
+	/** Static Pix of the net amount of an authorized note (key of the company, no reconciliation). */
+	public CompletableFuture<Result<InvoicePix>> pix(String id) {
+		return http.request(HttpMethod.GET, BASE + "/" + encode(id) + "/pix", null, null, null, UnwrapMode.DATA,
+				InvoicePix.class);
+	}
+
+	/** Marks the note paid by hand ({@code paidAt}); nothing is reconciled automatically. */
+	public CompletableFuture<Result<Invoice>> markPaid(String id) {
+		return http.request(HttpMethod.POST, BASE + "/" + encode(id) + "/paid", null, null, null, UnwrapMode.DATA,
+				Invoice.class);
+	}
+
+	/** Undoes {@link #markPaid(String)}. */
+	public CompletableFuture<Result<Invoice>> unmarkPaid(String id) {
+		return http.request(HttpMethod.DELETE, BASE + "/" + encode(id) + "/paid", null, null, null, UnwrapMode.DATA,
+				Invoice.class);
 	}
 
 	public CompletableFuture<Result<JsonNode>> discard(String id) {
