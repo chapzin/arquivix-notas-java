@@ -169,6 +169,7 @@ The route allows 10 batches per minute per tenant (`429` with `Retry-After`).
 RevenueSummary summary = ((Result.Ok<RevenueSummary>) arquivix.companies()
         .revenueSummary(companyId, 2026).join()).data();
 // summary.faturadoAno(), limiteVigente(), percentualUsado(), faixa(), porMes() (12 months)
+// summary.excesso() ("ate_20", "acima_20" or null), excessoEfeito(), avisoAnoAnterior() (MEI above the limit; all three null outside the MEI)
 ```
 
 `faixa` is `ok`, `atencao`, `passou` or `null`; the field names follow the API (Portuguese, snake_case on the wire).

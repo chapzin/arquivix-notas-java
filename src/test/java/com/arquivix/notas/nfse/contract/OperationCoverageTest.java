@@ -43,7 +43,7 @@ import com.arquivix.notas.nfse.types.UpsertFiscalProfile;
 import com.arquivix.notas.nfse.types.WebhookCreateParams;
 
 /**
- * Contract coverage: loads the vendored {@code openapi.json} (contract 0.4.0, 138 operations) and checks that every
+ * Contract coverage: loads the vendored {@code openapi.json} (contract 0.5.0, 138 operations) and checks that every
  * {@code operationId} is implemented and that calling the SDK method sends the HTTP method and path
  * the contract declares, with the {@code x-api-key} header, the required query parameters and the
  * {@code Idempotency-Key} header on the operations that take it.
@@ -290,7 +290,7 @@ class OperationCoverageTest extends TestHarness {
 
 	@Test
 	void theContractIsVersion040With138Operations() throws Exception {
-		assertThat(spec().get("info").get("version").asText()).isEqualTo("0.4.0");
+		assertThat(spec().get("info").get("version").asText()).isEqualTo("0.5.0");
 		assertThat(operations()).hasSize(138);
 	}
 

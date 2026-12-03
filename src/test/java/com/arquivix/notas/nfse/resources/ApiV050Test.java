@@ -13,6 +13,7 @@ import com.arquivix.notas.nfse.types.EmailPreferences;
 import com.arquivix.notas.nfse.types.Invoice;
 import com.arquivix.notas.nfse.types.InvoicePix;
 import com.arquivix.notas.nfse.types.PixKey;
+import com.arquivix.notas.nfse.types.RevenueSummary;
 import com.arquivix.notas.nfse.types.SetPixKeyParams;
 
 /** Pix, payment marking and e-mail preferences (SDK 0.5.0). */
@@ -75,5 +76,35 @@ class ApiV050Test extends TestHarness {
 		RecordedRequest put = takeRequest();
 		assertThat(put.getMethod()).isEqualTo("PUT");
 		assertThat(put.getBody().readUtf8()).isEqualTo("{\"dasMeiReminder\":false}");
+	}
+
+	private static String revenueSummary(String regime, String faixa, String excess) {
+		return "{\"data\":{\"company_id\":\"c1\",\"year\":2026,\"regime\":\"" + regime + "\",\"faturado_ano\":102000,"
+				+ "\"por_mes\":[8500,8500,8500,8500,8500,8500,8500,8500,8500,8500,8500,8500],\"limite_vigente\":81000,"
+				+ "\"limite_regra\":\"MEI\",\"percentual_usado\":125.93,\"projecao_ano\":102000,\"faixa\":\"" + faixa + "\","
+				+ excess + ",\"top_clientes\":[],\"top_servicos\":[]}}";
+	}
+
+	@Test
+	void revenueSummaryOfAMeiAboveTheLimitCarriesTheExcess() throws Exception {
+		String efeito = "Acima de 20% do limite: a empresa deixa de ser MEI desde 1º de janeiro (LC 123/2006, art. 18-A, §7º, III).";
+		String aviso = "Em 2025 o faturamento passou do limite do MEI: a empresa pode não ser mais MEI em 2026.";
+		enqueueJson(200, revenueSummary("MEI", "passou", "\"excesso\":\"acima_20\",\"excesso_efeito\":\"" + efeito
+				+ "\",\"aviso_ano_anterior\":\"" + aviso + "\""));
+		RevenueSummary summary = await(arquivix().companies().revenueSummary("c1", 2026));
+		assertThat(summary.excesso()).isEqualTo("acima_20");
+		assertThat(summary.excessoEfeito()).isEqualTo(efeito);
+		assertThat(summary.avisoAnoAnterior()).isEqualTo(aviso);
+	}
+
+	@Test
+	void revenueSummaryOutsideTheMeiHasNoExcess() throws Exception {
+		enqueueJson(200, revenueSummary("Simples Nacional", "ok",
+				"\"excesso\":null,\"excesso_efeito\":null,\"aviso_ano_anterior\":null"));
+		RevenueSummary summary = await(arquivix().companies().revenueSummary("c1", null));
+		assertThat(summary.regime()).isEqualTo("Simples Nacional");
+		assertThat(summary.excesso()).isNull();
+		assertThat(summary.excessoEfeito()).isNull();
+		assertThat(summary.avisoAnoAnterior()).isNull();
 	}
 }
