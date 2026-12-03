@@ -8,7 +8,9 @@
 - **Webhook signature check** in constant time.
 - Built on `java.net.http.HttpClient` and Jackson. Library only, no CLI.
 
-Full API reference: <https://notas.arquivix.com/en/docs>. OpenAPI contract (0.3.0, 92 operations): <https://notas.arquivix.com/openapi.json>.
+Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Em português: [README.pt-BR.md](README.pt-BR.md).
+
+Full API reference: <https://notas.arquivix.com/en/docs>. OpenAPI contract (0.4.0, 129 operations): <https://notas.arquivix.com/openapi.json>.
 
 ## Install
 
@@ -16,7 +18,7 @@ Full API reference: <https://notas.arquivix.com/en/docs>. OpenAPI contract (0.3.
 <dependency>
   <groupId>com.arquivix.notas</groupId>
   <artifactId>arquivix-notas</artifactId>
-  <version>0.3.0</version>
+  <version>0.4.0</version>
 </dependency>
 ```
 
@@ -161,6 +163,38 @@ if (batch instanceof Result.Ok<InvoiceBatchSummary> ok) {
 
 The route allows 10 batches per minute per tenant (`429` with `Retry-After`).
 
+### Revenue of the year against the MEI limit
+
+```java
+RevenueSummary summary = ((Result.Ok<RevenueSummary>) arquivix.companies()
+        .revenueSummary(companyId, 2026).join()).data();
+// summary.faturadoAno(), limiteVigente(), percentualUsado(), faixa(), porMes() (12 months)
+```
+
+`faixa` is `ok`, `atencao`, `passou` or `null`; the field names follow the API (Portuguese, snake_case on the wire).
+
+### NF-e, NFC-e and CT-e (homologação)
+
+Available in the test environment only for now (a live key answers `NFE_PRODUCTION_DISABLED`). NF-e and CT-e documents are returned as `JsonNode`.
+
+```java
+arquivix.companies().getNfeSettings(companyId, "sefaz");
+arquivix.invoices().validate(nfeBody, true);           // dry run, nothing is issued
+arquivix.invoices().createNfe(nfeBody, "order-1");
+arquivix.invoices().numberGaps("nfe", companyId);
+arquivix.cte().readiness(companyId);
+```
+
+### Suggest a service code (preview)
+
+`serviceCodes().suggest` follows `GET /service-codes/suggest`, which is not in the published contract yet; until it is, the API may answer `404`.
+
+```java
+ServiceCodeSuggestion s = ((Result.Ok<ServiceCodeSuggestion>) arquivix.serviceCodes()
+        .suggest("website development", companyId).join()).data();
+// s.candidatos().get(0).cTribNac(), descricao(), confianca(); s.avisoMei() for a MEI company
+```
+
 ### Cancel an invoice
 
 ```java
@@ -253,17 +287,19 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 
 ## Resources
 
-All 92 operations of the contract are covered (`OperationCoverageTest` checks it against `src/test/resources/openapi.json`).
+All 129 operations of the contract are covered (`OperationCoverageTest` checks it against `src/test/resources/openapi.json`).
 
-- **companies**: create, get, update, remove, list, iterate
-- **certificates**: upload, list, remove
-- **invoices**: create, createBatch, calculate, get, list, iterate, events, pdf, xml, downloadUrl, sendEmail, cancel, substitute, overview, review
+- **companies**: create, get, update, remove, list, iterate, revenueSummary, getNfeSettings, updateNfeSettings
+- **certificates**: upload, list, remove, procurador
+- **invoices**: create, createBatch, calculate, get, list, iterate, events, pdf, xml, downloadUrl, sendEmail, cancel, substitute, overview, review; NF-e/NFC-e: createNfe, validate, getByExternalId, resubmit, correct, discard, sync, eventXml, numbering, numberGaps, createInutilization, listInutilizations, inutilizationXml
+- **cte**: readiness, create, list, iterate, get, resubmit, cancel, correct, discard, sync, events, eventXml, pdf, xml
+- **serviceCodes**: suggest (preview, outside the contract)
 - **schedules**: list, iterate, get, update, pause, resume, cancel, listRuns, iterateRuns
 - **imports**: start, list, get, emit, listRows, iterateRows, updateRow, discard, downloadTemplate, downloadErrors
 - **customers**: search, iterate, get, update, remove; **cnpj**: lookup; **serviceFavorites**: list, create, remove
 - **accountantPackage**: get, update, send, listSends; **invoicePackage**: summary, download
-- **dpsSequence**: get, set; **fiscalProfiles**: list, upsert, approve; **serviceTaxProfiles**: list, create, update, remove, approve
-- **integrations**: listProviders; `connections()` (list, create, get, validate, updateCredentials, activate, pause, disconnect, listRules, replaceRules, listEvents, listOperations); `operations()` (completeCustomer, retry)
+- **dpsSequence**: get, set, check, confirm; **fiscalProfiles**: list, upsert, approve; **serviceTaxProfiles**: list, create, update, remove, approve
+- **integrations**: listProviders; `connections()` (list, create, get, validate, updateCredentials, activate, pause, disconnect, listRules, replaceRules, listEvents, listOperations); `operations()` (listPending, get, ignore, resolve, completeCustomer, retry)
 - **fiscalPortal**: status
 - **webhooks**: list, create, remove, test; **deliveries**: list, iterate, stats, retry (a test key cannot reach live webhooks; URLs on private networks are refused)
 - **credits**: balance (`planRemaining` + `avulsoBalance`), plans, history, iterateHistory, previewPurchase

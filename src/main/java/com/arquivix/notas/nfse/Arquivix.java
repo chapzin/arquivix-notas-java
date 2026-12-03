@@ -7,6 +7,8 @@ import java.util.Locale;
 import com.arquivix.notas.nfse.resources.AccountantPackageResource;
 import com.arquivix.notas.nfse.resources.BillingResource;
 import com.arquivix.notas.nfse.resources.CertificatesResource;
+import com.arquivix.notas.nfse.resources.CteResource;
+import com.arquivix.notas.nfse.resources.ServiceCodesResource;
 import com.arquivix.notas.nfse.resources.CompaniesResource;
 import com.arquivix.notas.nfse.resources.CreditsResource;
 import com.arquivix.notas.nfse.resources.HealthResource;
@@ -61,6 +63,8 @@ public final class Arquivix {
 	private final AccountantPackageResource accountantPackage;
 	private final InvoicePackageResource invoicePackage;
 	private final DpsSequenceResource dpsSequence;
+	private final CteResource cte;
+	private final ServiceCodesResource serviceCodes;
 	private final FiscalProfilesResource fiscalProfiles;
 	private final ServiceTaxProfilesResource serviceTaxProfiles;
 	private final SchedulesResource schedules;
@@ -83,6 +87,8 @@ public final class Arquivix {
 		this.accountantPackage = new AccountantPackageResource(http);
 		this.invoicePackage = new InvoicePackageResource(http);
 		this.dpsSequence = new DpsSequenceResource(http);
+		this.cte = new CteResource(http);
+		this.serviceCodes = new ServiceCodesResource(http);
 		this.fiscalProfiles = new FiscalProfilesResource(http);
 		this.serviceTaxProfiles = new ServiceTaxProfilesResource(http);
 		this.schedules = new SchedulesResource(http);
@@ -157,6 +163,16 @@ public final class Arquivix {
 	}
 
 	/** DPS numbering of a company: get, set. */
+	/** CT-e (road freight, model 57), homologação (test) only for now. */
+	public CteResource cte() {
+		return cte;
+	}
+
+	/** Service code suggestion (preview, outside the published contract). */
+	public ServiceCodesResource serviceCodes() {
+		return serviceCodes;
+	}
+
 	public DpsSequenceResource dpsSequence() {
 		return dpsSequence;
 	}

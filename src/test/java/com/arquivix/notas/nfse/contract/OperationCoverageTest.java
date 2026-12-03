@@ -22,6 +22,8 @@ import com.arquivix.notas.nfse.Arquivix;
 import com.arquivix.notas.nfse.TestHarness;
 import com.arquivix.notas.nfse.types.CompanyCreateParams;
 import com.arquivix.notas.nfse.types.CompanyUpdateParams;
+import com.arquivix.notas.nfse.types.CteCorrection;
+import com.arquivix.notas.nfse.types.NfeInutilizationParams;
 import com.arquivix.notas.nfse.types.CompleteCustomer;
 import com.arquivix.notas.nfse.types.CreateConnection;
 import com.arquivix.notas.nfse.types.CreateServiceFavorite;
@@ -40,7 +42,7 @@ import com.arquivix.notas.nfse.types.UpsertFiscalProfile;
 import com.arquivix.notas.nfse.types.WebhookCreateParams;
 
 /**
- * Contract coverage: loads the vendored {@code openapi.json} (contract 0.3.0, 94 operations) and checks that every
+ * Contract coverage: loads the vendored {@code openapi.json} (contract 0.4.0, 129 operations) and checks that every
  * {@code operationId} is implemented and that calling the SDK method sends the HTTP method and path
  * the contract declares, with the {@code x-api-key} header, the required query parameters and the
  * {@code Idempotency-Key} header on the operations that take it.
@@ -209,6 +211,50 @@ class OperationCoverageTest extends TestHarness {
 		op("webhookDeliveries_list", "webhooks().deliveries().list", c -> c.webhooks().deliveries().list(24, "test", 10, "c1"));
 		op("webhookDeliveries_retry", "webhooks().deliveries().retry", c -> c.webhooks().deliveries().retry(ID));
 		op("webhookDeliveries_stats", "webhooks().deliveries().stats", c -> c.webhooks().deliveries().stats(24, "test"));
+		op("certificates_procurador", "certificates().procurador", c -> c.certificates().procurador(ID));
+		op("dpsSequence_check", "dpsSequence().check", c -> c.dpsSequence().check(ID));
+		op("dpsSequence_confirm", "dpsSequence().confirm", c -> c.dpsSequence().confirm(ID, 120L));
+		op("companies_getNfeSettings", "companies().getNfeSettings", c -> c.companies().getNfeSettings(ID, "sefaz"));
+		op("companies_updateNfeSettings", "companies().updateNfeSettings",
+				c -> c.companies().updateNfeSettings(ID, Map.of("nfeSeries", 1)));
+		op("companies_revenueSummary", "companies().revenueSummary", c -> c.companies().revenueSummary(ID, 2026));
+		op("cte_list", "cte().list", c -> c.cte().list(ID, "authorized", 10, "c1"));
+		op("cte_create", "cte().create", c -> c.cte().create(Map.of("companyId", ID), "key-1"));
+		op("cte_get", "cte().get", c -> c.cte().get(ID));
+		op("cte_resubmit", "cte().resubmit", c -> c.cte().resubmit(ID, Map.of("companyId", ID)));
+		op("cte_cancel", "cte().cancel", c -> c.cte().cancel(ID, "a reason long enough"));
+		op("cte_correct", "cte().correct",
+				c -> c.cte().correct(ID, List.of(CteCorrection.of("ide", "natOp", "Frete"))));
+		op("cte_discard", "cte().discard", c -> c.cte().discard(ID));
+		op("cte_sync", "cte().sync", c -> c.cte().sync(ID));
+		op("cte_listEvents", "cte().events", c -> c.cte().events(ID));
+		op("cte_downloadEventXml", "cte().eventXml", c -> c.cte().eventXml(ID, ID));
+		op("cte_downloadPdf", "cte().pdf", c -> c.cte().pdf(ID));
+		op("cte_downloadXml", "cte().xml", c -> c.cte().xml(ID));
+		op("cte_readiness", "cte().readiness", c -> c.cte().readiness(ID));
+		op("integrationOperations_listPending", "integrations().operations().listPending",
+				c -> c.integrations().operations().listPending("test", 10));
+		op("integrationOperations_get", "integrations().operations().get", c -> c.integrations().operations().get(ID));
+		op("integrationOperations_ignore", "integrations().operations().ignore",
+				c -> c.integrations().operations().ignore(ID, "duplicada"));
+		op("integrationOperations_resolve", "integrations().operations().resolve",
+				c -> c.integrations().operations().resolve(ID, Map.of("sendEmail", true)));
+		op("invoices_resubmit", "invoices().resubmit", c -> c.invoices().resubmit(ID, Map.of("type", "nfe")));
+		op("invoices_correct", "invoices().correct", c -> c.invoices().correct(ID, "corrige o endereco do destinatario"));
+		op("invoices_discard", "invoices().discard", c -> c.invoices().discard(ID));
+		op("invoices_sync", "invoices().sync", c -> c.invoices().sync(ID));
+		op("invoices_downloadEventXml", "invoices().eventXml", c -> c.invoices().eventXml(ID, ID));
+		op("invoices_getByExternalId", "invoices().getByExternalId", c -> c.invoices().getByExternalId("ext-1"));
+		op("invoices_listInutilizations", "invoices().listInutilizations",
+				c -> c.invoices().listInutilizations("nfe", ID, null, 10, "c1"));
+		op("invoices_createInutilization", "invoices().createInutilization",
+				c -> c.invoices().createInutilization(
+						new NfeInutilizationParams("nfe", ID, 1, 10L, 12L, "numeracao pulada por erro"), "key-1"));
+		op("invoices_downloadInutilizationXml", "invoices().inutilizationXml",
+				c -> c.invoices().inutilizationXml(ID, "nfe"));
+		op("invoices_numberGaps", "invoices().numberGaps", c -> c.invoices().numberGaps("nfe", ID));
+		op("invoices_numbering", "invoices().numbering", c -> c.invoices().numbering("nfe", ID));
+		op("invoices_validate", "invoices().validate", c -> c.invoices().validate(Map.of("type", "nfe"), true));
 	}
 
 	private static JsonNode spec() throws IOException {
@@ -232,9 +278,9 @@ class OperationCoverageTest extends TestHarness {
 	}
 
 	@Test
-	void theContractIsVersion030With94Operations() throws Exception {
-		assertThat(spec().get("info").get("version").asText()).isEqualTo("0.3.0");
-		assertThat(operations()).hasSize(94);
+	void theContractIsVersion040With129Operations() throws Exception {
+		assertThat(spec().get("info").get("version").asText()).isEqualTo("0.4.0");
+		assertThat(operations()).hasSize(129);
 	}
 
 	@Test

@@ -1,5 +1,8 @@
 package com.arquivix.notas.nfse.resources;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import java.util.Map;
+
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import com.arquivix.notas.nfse.transport.HttpMethod;
@@ -158,6 +161,29 @@ public final class IntegrationsResource {
 		public CompletableFuture<Result<IntegrationOperationRetry>> retry(String id) {
 			return http.request(HttpMethod.POST, BASE + "/" + CompaniesResource.encode(id) + "/retry", null, null,
 					null, UnwrapMode.DATA, IntegrationOperationRetry.class);
+		}
+
+		/** Lists the operations waiting for an action; {@code environment} {@code test} or {@code live}. */
+		public CompletableFuture<Result<List<JsonNode>>> listPending(String environment, Integer limit) {
+			return http.requestList(HttpMethod.GET, BASE, null, Query.of("environment", environment, "limit", limit),
+					JsonNode.class);
+		}
+
+		public CompletableFuture<Result<JsonNode>> get(String id) {
+			return http.request(HttpMethod.GET, BASE + "/" + CompaniesResource.encode(id), null, null, null,
+					UnwrapMode.DATA, JsonNode.class);
+		}
+
+		/** Ignores an operation; the reason is required. */
+		public CompletableFuture<Result<JsonNode>> ignore(String id, String reason) {
+			return http.request(HttpMethod.POST, BASE + "/" + CompaniesResource.encode(id) + "/ignore",
+					Map.of("reason", reason), null, null, UnwrapMode.DATA, JsonNode.class);
+		}
+
+		/** Resolves an operation with {@code customer}, {@code sendEmail} and {@code service}, all optional. */
+		public CompletableFuture<Result<JsonNode>> resolve(String id, Map<String, Object> params) {
+			return http.request(HttpMethod.POST, BASE + "/" + CompaniesResource.encode(id) + "/resolve",
+					params == null ? Map.of() : params, null, null, UnwrapMode.DATA, JsonNode.class);
 		}
 	}
 }

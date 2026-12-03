@@ -98,4 +98,18 @@ public final class SchedulesResource {
 	private static String path(String id) {
 		return BASE + "/" + CompaniesResource.encode(id);
 	}
+
+	/** Lists one page of schedules of one document type: {@code nfse} or {@code nfe}. */
+	public CompletableFuture<Result<Paginated<Schedule>>> list(
+			String status, String companyId, String type, Integer limit, String cursor) {
+		return http.list(BASE, Query.of("status", status, "companyId", companyId, "type", type, "limit", limit,
+				"cursor", cursor), UnwrapMode.NONE, Schedule.class);
+	}
+
+	/** Lists one page of runs of one document type: {@code nfse} or {@code nfe}. */
+	public CompletableFuture<Result<Paginated<ScheduleRun>>> listRuns(
+			String id, String type, Integer limit, String cursor) {
+		return http.list(path(id) + "/runs", Query.of("type", type, "limit", limit, "cursor", cursor),
+				UnwrapMode.NONE, ScheduleRun.class);
+	}
 }

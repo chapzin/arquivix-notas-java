@@ -40,4 +40,9 @@ public final class ServiceFavoritesResource {
 	private static String base(String companyId) {
 		return "/companies/" + CompaniesResource.encode(companyId) + "/service-favorites";
 	}
+
+	/** Lists the favorites of one kind: {@code service} or {@code product}. */
+	public CompletableFuture<Result<List<ServiceFavorite>>> list(String companyId, String kind) {
+		return http.requestList(HttpMethod.GET, base(companyId), null, Query.of("kind", kind), ServiceFavorite.class);
+	}
 }

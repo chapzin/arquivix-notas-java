@@ -1,5 +1,8 @@
 package com.arquivix.notas.nfse.resources;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.arquivix.notas.nfse.types.RevenueSummary;
+
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
@@ -73,5 +76,27 @@ public final class CompaniesResource {
 
 	static String encode(String value) {
 		return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
+	}
+
+	/** Revenue of the year against the MEI or Simples Nacional limit; {@code year} {@code null} is the current one. */
+	public CompletableFuture<Result<RevenueSummary>> revenueSummary(String id, Integer year) {
+		return http.request(HttpMethod.GET, BASE + "/" + encode(id) + "/revenue-summary", null,
+				Query.of("year", year), null, UnwrapMode.DATA, RevenueSummary.class);
+	}
+
+	/** NF-e and NFC-e settings of a company; {@code check} {@code "sefaz"} asks the SEFAZ again. */
+	public CompletableFuture<Result<JsonNode>> getNfeSettings(String id, String check) {
+		return http.request(HttpMethod.GET, BASE + "/" + encode(id) + "/nfe-settings", null,
+				Query.of("check", check), null, UnwrapMode.DATA, JsonNode.class);
+	}
+
+	public CompletableFuture<Result<JsonNode>> getNfeSettings(String id) {
+		return getNfeSettings(id, null);
+	}
+
+	/** Saves the NF-e and NFC-e settings of a company. */
+	public CompletableFuture<Result<JsonNode>> updateNfeSettings(String id, Object settings) {
+		return http.request(HttpMethod.PUT, BASE + "/" + encode(id) + "/nfe-settings", settings, null, null,
+				UnwrapMode.DATA, JsonNode.class);
 	}
 }

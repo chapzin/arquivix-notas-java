@@ -40,7 +40,7 @@ class NewResourcesTest extends TestHarness {
 		assertThat(pom).contains("<version>" + Version.VERSION + "</version>");
 		enqueueJson(200, "{\"data\":{\"available\":true}}");
 		await(arquivix().fiscalPortal().status());
-		assertThat(takeRequest().getHeader("User-Agent")).isEqualTo("arquivix-notas-java/0.3.0");
+		assertThat(takeRequest().getHeader("User-Agent")).isEqualTo("arquivix-notas-java/" + Version.VERSION);
 	}
 
 	@Test

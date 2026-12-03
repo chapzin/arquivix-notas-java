@@ -1,5 +1,8 @@
 package com.arquivix.notas.nfse.resources;
 
+import java.util.Map;
+import com.arquivix.notas.nfse.types.DpsNumberingCheck;
+
 import java.util.concurrent.CompletableFuture;
 import com.arquivix.notas.nfse.transport.HttpMethod;
 import com.arquivix.notas.nfse.transport.HttpTransport;
@@ -38,5 +41,18 @@ public final class DpsSequenceResource {
 
 	private static String path(String companyId) {
 		return "/companies/" + CompaniesResource.encode(companyId) + "/dps-sequence";
+	}
+
+	/** Asks the government which DPS numbers are already used, from the next one on. */
+	public CompletableFuture<Result<DpsNumberingCheck>> check(String companyId) {
+		return http.request(HttpMethod.POST, path(companyId) + "/check", null, null, null, UnwrapMode.DATA,
+				DpsNumberingCheck.class);
+	}
+
+	/** Confirms the numbering after a check; {@code lastNumber} {@code null} keeps the suggested one. */
+	public CompletableFuture<Result<DpsSequence>> confirm(String companyId, Long lastNumber) {
+		Object body = lastNumber == null ? null : Map.of("lastNumber", lastNumber);
+		return http.request(HttpMethod.POST, path(companyId) + "/confirm", body, null, null, UnwrapMode.DATA,
+				DpsSequence.class);
 	}
 }

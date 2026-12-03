@@ -1,5 +1,7 @@
 package com.arquivix.notas.nfse.resources;
 
+import com.arquivix.notas.nfse.types.ProcuradorCertificate;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -95,5 +97,11 @@ public final class CertificatesResource {
 
 	private static void write(ByteArrayOutputStream out, String value) throws IOException {
 		out.write(value.getBytes(StandardCharsets.UTF_8));
+	}
+
+	/** Whether a procurador certificate can sign for the company. */
+	public CompletableFuture<Result<ProcuradorCertificate>> procurador(String companyId) {
+		return http.request(HttpMethod.GET, "/companies/" + CompaniesResource.encode(companyId)
+				+ "/certificates/procurador", null, null, null, UnwrapMode.DATA, ProcuradorCertificate.class);
 	}
 }

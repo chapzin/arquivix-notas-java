@@ -1,5 +1,9 @@
 package com.arquivix.notas.nfse.resources;
 
+import com.arquivix.notas.nfse.types.NfeInutilizationParams;
+import com.arquivix.notas.nfse.types.NfeLastNumber;
+import com.arquivix.notas.nfse.types.NfeNumberGap;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.LinkedHashMap;
@@ -272,5 +276,99 @@ public final class InvoicesResource {
 
 	private static String encode(String value) {
 		return CompaniesResource.encode(value);
+	}
+
+	/**
+	 * Lists one page of invoices also filtered by {@code type} ({@code nfse}, {@code nfe}, {@code nfce},
+	 * {@code all}) and {@code origin} ({@code dashboard}, {@code api}, {@code integration}, {@code schedule},
+	 * {@code import}).
+	 */
+	public CompletableFuture<Result<Paginated<Invoice>>> list(
+			String companyId, String status, String from, String to, String externalId, String customerTaxId,
+			String type, String origin, Integer limit, String cursor) {
+		Map<String, Object> query = listQuery(companyId, status, from, to, externalId, limit, cursor);
+		query.put("customerTaxId", customerTaxId);
+		query.put("type", type);
+		query.put("origin", origin);
+		return http.list(BASE, query, UnwrapMode.NONE, Invoice.class);
+	}
+
+	/** Issues an NF-e or NFC-e (body with {@code type} {@code nfe} or {@code nfce}). Homologação only for now. */
+	public CompletableFuture<Result<JsonNode>> createNfe(Object body, String idempotencyKey) {
+		return http.request(HttpMethod.POST, BASE, body, null, idempotencyKey, UnwrapMode.DATA, JsonNode.class);
+	}
+
+	/** Validates a document without issuing it; {@code includeXml} returns the signed-ready XML. */
+	public CompletableFuture<Result<JsonNode>> validate(Object body, Boolean includeXml) {
+		return http.request(HttpMethod.POST, BASE + "/validate", body, Query.of("includeXml", includeXml), null,
+				UnwrapMode.DATA, JsonNode.class);
+	}
+
+	public CompletableFuture<Result<Invoice>> getByExternalId(String externalId) {
+		return http.request(HttpMethod.GET, BASE + "/external/" + encode(externalId), null, null, null,
+				UnwrapMode.DATA, Invoice.class);
+	}
+
+	/** Downloads the DANFE in a layout: {@code 80mm} or {@code a4}. */
+	public CompletableFuture<Result<DownloadedFile>> pdf(String id, String layout) {
+		return http.requestRaw(HttpMethod.GET, BASE + "/" + encode(id) + "/pdf", Query.of("layout", layout));
+	}
+
+	/** Sends a rejected NF-e or NFC-e again with a corrected body. */
+	public CompletableFuture<Result<JsonNode>> resubmit(String id, Object body) {
+		return http.request(HttpMethod.PUT, BASE + "/" + encode(id), body, null, null, UnwrapMode.DATA,
+				JsonNode.class);
+	}
+
+	/** Correction letter of an authorized NF-e. */
+	public CompletableFuture<Result<JsonNode>> correct(String id, String correction) {
+		return http.request(HttpMethod.POST, BASE + "/" + encode(id) + "/corrections",
+				Map.of("correction", correction), null, null, UnwrapMode.DATA, JsonNode.class);
+	}
+
+	public CompletableFuture<Result<JsonNode>> discard(String id) {
+		return http.request(HttpMethod.POST, BASE + "/" + encode(id) + "/discard", null, null, null,
+				UnwrapMode.DATA, JsonNode.class);
+	}
+
+	/** Asks the SEFAZ again for a document without a final answer. */
+	public CompletableFuture<Result<JsonNode>> sync(String id) {
+		return http.request(HttpMethod.POST, BASE + "/" + encode(id) + "/sync", null, null, null,
+				UnwrapMode.DATA, JsonNode.class);
+	}
+
+	public CompletableFuture<Result<DownloadedFile>> eventXml(String id, String eventId) {
+		return http.requestRaw(HttpMethod.GET, BASE + "/" + encode(id) + "/events/" + encode(eventId) + "/xml",
+				null);
+	}
+
+	/** Last number used in each series; {@code type} {@code nfe} or {@code nfce}. */
+	public CompletableFuture<Result<List<NfeLastNumber>>> numbering(String type, String companyId) {
+		return http.requestList(HttpMethod.GET, BASE + "/numbering", null,
+				Query.of("type", type, "companyId", companyId), NfeLastNumber.class);
+	}
+
+	/** Ranges of skipped numbers; {@code type} {@code nfe} or {@code nfce}. */
+	public CompletableFuture<Result<List<NfeNumberGap>>> numberGaps(String type, String companyId) {
+		return http.requestList(HttpMethod.GET, BASE + "/number-gaps", null,
+				Query.of("type", type, "companyId", companyId), NfeNumberGap.class);
+	}
+
+	/** Inutilizes a range of NF-e or NFC-e numbers. Safe to retry with the same {@code idempotencyKey}. */
+	public CompletableFuture<Result<JsonNode>> createInutilization(
+			NfeInutilizationParams params, String idempotencyKey) {
+		return http.request(HttpMethod.POST, BASE + "/inutilizations", params, null, idempotencyKey,
+				UnwrapMode.DATA, JsonNode.class);
+	}
+
+	public CompletableFuture<Result<Paginated<JsonNode>>> listInutilizations(
+			String type, String companyId, String status, Integer limit, String cursor) {
+		return http.list(BASE + "/inutilizations", Query.of("type", type, "companyId", companyId, "status", status,
+				"limit", limit, "cursor", cursor), UnwrapMode.NONE, JsonNode.class);
+	}
+
+	public CompletableFuture<Result<DownloadedFile>> inutilizationXml(String id, String type) {
+		return http.requestRaw(HttpMethod.GET, BASE + "/inutilizations/" + encode(id) + "/xml",
+				Query.of("type", type));
 	}
 }

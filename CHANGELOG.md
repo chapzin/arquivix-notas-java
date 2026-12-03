@@ -6,6 +6,24 @@
 
 - README: "AI agents (MCP)" section with the one-line connection for Claude Code and Cursor, a sample prompt and the link to the prompt recipes.
 
+## 0.4.0
+
+Follows the API contract 0.4.0 (129 operations, `openapi.json`).
+
+### Added
+
+- `companies().revenueSummary(id, year)` (`companies_revenueSummary`): revenue of the year against the MEI or Simples Nacional limit, typed as `RevenueSummary`.
+- NF-e and NFC-e (homologação): `companies().getNfeSettings/updateNfeSettings`, `invoices().createNfe`, `validate`, `getByExternalId`, `resubmit`, `correct`, `discard`, `sync`, `eventXml`, `pdf(id, layout)`, `numbering`, `numberGaps`, `createInutilization`, `listInutilizations`, `inutilizationXml`.
+- CT-e (homologação): `cte()` with readiness, create, list, iterate, get, resubmit, cancel, correct, discard, sync, events, eventXml, pdf and xml.
+- `certificates().procurador`, `dpsSequence().check/confirm`, `integrations().operations().listPending/get/ignore/resolve`.
+- New filters: `invoices().list(..., type, origin, ...)`, `schedules().list(..., type, ...)`, `schedules().listRuns(id, type, ...)`, `serviceFavorites().list(companyId, kind)`, `webhooks().deliveries().list(..., invoiceId, documentId, eventType, status, ...)`.
+- `Webhook.WEBHOOK_EVENTS` has the 50 events of the contract.
+- Preview: `serviceCodes().suggest(q, companyId)` (`GET /service-codes/suggest`), outside the coverage table until it enters the published contract.
+
+### Notes
+
+- NF-e and CT-e documents are returned as `JsonNode`; the small schemas are typed records.
+
 ## 0.3.0
 
 Follows the API contract 0.3.0 (94 operations, `openapi.json`).
@@ -13,7 +31,7 @@ Follows the API contract 0.3.0 (94 operations, `openapi.json`).
 ### Breaking
 
 - `invoices().create(...)` returns `Result<InvoiceCreateResult>`: `SCHEDULE` and the new `RECURRING` answer with a schedule, not an invoice (`isSchedule()`, `schedule()`, `invoice()`).
-- Plan slugs are now `free`, `solo`, `equipe`, `empresa`, `escala` (and `self-hosted`); `developer`, `growth`, `scale` and `volume` are gone. Treat the slug as an open string.
+- Plan slugs are now `free`, `solo`, `equipe`, `empresa`, `escala`; `developer`, `growth`, `scale` and `volume` are gone. Treat the slug as an open string.
 - `CreditBalance`: `overageUnits`, `overageAmountCents` and `tenantId` removed; `planRemaining` and `avulsoBalance` added; `balance` and the amounts are integers.
 - `BillingPlanResponse`: `usage.overage_units` and `usage.overage_amount_cents` removed; `usage.avulso_balance`, `subscription.stripe_portal_available`, `stripe_subscription` and `pix_subscription` added. A workspace without a plan answers 404 `NO_PLAN_ASSIGNED`.
 - `Invoice`, `Company`, `CreditTransaction`, `InvoiceEvent`, `Webhook`, `WebhookWithSecret` follow the contract exactly (for example `Invoice` loses `documentKeyVersion`, `Company` loses `deletedAt`, numbers that the contract types as `number` are `Double`).
