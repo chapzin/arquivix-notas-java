@@ -86,7 +86,7 @@ Notas importadas do portal nacional: as que a empresa emitiu em outro lugar (`is
 
 ```java
 arquivix.externalInvoices().list(empresaId, "issued", 2026, 50, null).join();
-arquivix.companies().revenueSummary(empresaId, 2026, "externa").join(); // faturadoPorOrigem(): arquivix e externa
+arquivix.companies().revenueSummary(empresaId, 2026, "externa").join(); // faturadoPorOrigem(): arquivix e externa; limiteBase(): "producao" (o limite conta só notas de produção)
 arquivix.invoices().overview("30d", "all").join();
 ```
 

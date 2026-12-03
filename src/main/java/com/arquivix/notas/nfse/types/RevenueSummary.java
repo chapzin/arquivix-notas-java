@@ -12,7 +12,9 @@ import java.util.List;
  * MEI.
  *
  * <p>{@code origem} ({@code todas}, {@code arquivix} or {@code externa}) filters {@code faturadoAno}, {@code porMes}
- * and the tops; {@code faturadoPorOrigem} has the total of each origin, and the limit fields always add both.
+ * and the tops; {@code faturadoPorOrigem} has the total of each origin, and the limit fields always add both. {@code limiteBase} is
+ * {@code producao}: the limit fields count only production notes (in the test environment they come from the
+ * production company with the same CNPJ).
  */
 public record RevenueSummary(
 		@JsonProperty("company_id") String companyId,
@@ -31,7 +33,8 @@ public record RevenueSummary(
 		@JsonProperty("excesso_efeito") String excessoEfeito,
 		@JsonProperty("aviso_ano_anterior") String avisoAnoAnterior,
 		@JsonProperty("top_clientes") List<TopCustomer> topClientes,
-		@JsonProperty("top_servicos") List<TopService> topServicos) {
+		@JsonProperty("top_servicos") List<TopService> topServicos,
+		@JsonProperty("limite_base") String limiteBase) {
 
 	/** Year total of each origin: issued in Arquivix Notas and imported from the national portal. */
 	public record ByOrigin(Double arquivix, Double externa) {}

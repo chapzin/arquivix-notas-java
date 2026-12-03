@@ -172,7 +172,7 @@ RevenueSummary summary = ((Result.Ok<RevenueSummary>) arquivix.companies()
 // summary.excesso() ("ate_20", "acima_20" or null), excessoEfeito(), avisoAnoAnterior() (MEI above the limit; all three null outside the MEI)
 ```
 
-`faixa` is `ok`, `atencao`, `passou` or `null`; the field names follow the API (Portuguese, snake_case on the wire). The NFS-e the company issued outside Arquivix Notas, imported from the national portal, count too: `revenueSummary(companyId, 2026, "externa")` filters by `origem` (`todas`, `arquivix`, `externa`), `faturadoPorOrigem()` has both totals, and the limit fields always add both origins.
+`faixa` is `ok`, `atencao`, `passou` or `null`; the field names follow the API (Portuguese, snake_case on the wire). The NFS-e the company issued outside Arquivix Notas, imported from the national portal, count too: `revenueSummary(companyId, 2026, "externa")` filters by `origem` (`todas`, `arquivix`, `externa`), `faturadoPorOrigem()` has both totals, and the limit fields always add both origins. `limiteBase()` is `producao`: the limit fields count only production notes.
 
 ### NF-e, NFC-e and CT-e (homologação)
 

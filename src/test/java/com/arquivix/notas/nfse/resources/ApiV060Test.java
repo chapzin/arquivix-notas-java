@@ -158,11 +158,25 @@ class ApiV060Test extends TestHarness {
 				+ "\"faturado_ano\":150.0,\"por_mes\":[0,0,0,0,0,0,0,0,0,0,150,0],"
 				+ "\"faturado_por_origem\":{\"arquivix\":1000.0,\"externa\":150.0},\"limite_vigente\":81000.0,"
 				+ "\"limite_regra\":\"R$ 81.000,00\",\"percentual_usado\":1.42,\"projecao_ano\":null,\"faixa\":\"ok\","
-				+ "\"excesso\":null,\"excesso_efeito\":null,\"aviso_ano_anterior\":null,\"top_clientes\":[],\"top_servicos\":[]}}");
+				+ "\"excesso\":null,\"excesso_efeito\":null,\"aviso_ano_anterior\":null,\"top_clientes\":[],\"top_servicos\":[],"
+				+ "\"limite_base\":\"producao\"}}");
 		RevenueSummary summary = await(arquivix().companies().revenueSummary("c1", 2026, "externa"));
 		assertThat(summary.origem()).isEqualTo("externa");
 		assertThat(summary.faturadoPorOrigem().arquivix()).isEqualTo(1000.0);
 		assertThat(summary.faturadoPorOrigem().externa()).isEqualTo(150.0);
+		assertThat(summary.limiteBase()).isEqualTo("producao");
 		assertThat(takeRequest().getPath()).isEqualTo("/v1/companies/c1/revenue-summary?year=2026&origem=externa");
+	}
+
+	@Test
+	void explainedErrorCarriesScreenAndWhereToFix() throws Exception {
+		enqueueJson(200, "{\"data\":{\"id\":\"i1\",\"status\":\"rejected\",\"explainedError\":{\"codigo\":\"E0014\","
+				+ "\"mensagem_leiga\":\"Número já usado\",\"campo\":\"numeracao\",\"tela\":\"empresa.numeracao\","
+				+ "\"onde_corrigir\":\"Empresa > Numeração\",\"acao\":\"falar_com_suporte\",\"reconhecido\":true,"
+				+ "\"mensagem_original\":null}}}");
+		var explained = await(arquivix().invoices().get("i1")).explainedError();
+		assertThat(explained.tela()).isEqualTo("empresa.numeracao");
+		assertThat(explained.ondeCorrigir()).isEqualTo("Empresa > Numeração");
+		assertThat(explained.acao()).isEqualTo("falar_com_suporte");
 	}
 }
