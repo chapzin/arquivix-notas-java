@@ -17,7 +17,9 @@ import com.arquivix.notas.nfse.types.Company;
 import com.arquivix.notas.nfse.types.CompanyCreateParams;
 import com.arquivix.notas.nfse.types.CompanyUpdateParams;
 import com.arquivix.notas.nfse.types.Paginated;
+import com.arquivix.notas.nfse.types.PaymentReminder;
 import com.arquivix.notas.nfse.types.PixKey;
+import com.arquivix.notas.nfse.types.SetPaymentReminderParams;
 import com.arquivix.notas.nfse.types.SetPixKeyParams;
 
 /** Companies (emitters) operations. */
@@ -84,6 +86,36 @@ public final class CompaniesResource {
 	public CompletableFuture<Result<RevenueSummary>> revenueSummary(String id, Integer year) {
 		return http.request(HttpMethod.GET, BASE + "/" + encode(id) + "/revenue-summary", null,
 				Query.of("year", year), null, UnwrapMode.DATA, RevenueSummary.class);
+	}
+
+	/**
+	 * Revenue summary of one origin: {@code origem} is {@code todas} (default), {@code arquivix} or {@code externa}
+	 * (NFS-e the company issued elsewhere, imported from the national portal). The limit fields always add both.
+	 */
+	public CompletableFuture<Result<RevenueSummary>> revenueSummary(String id, Integer year, String origem) {
+		return http.request(HttpMethod.GET, BASE + "/" + encode(id) + "/revenue-summary", null,
+				Query.of("year", year, "origem", origem), null, UnwrapMode.DATA, RevenueSummary.class);
+	}
+
+	/** Payment reminder of the company (off by default). */
+	public CompletableFuture<Result<PaymentReminder>> getPaymentReminder(String id) {
+		return http.request(HttpMethod.GET, BASE + "/" + encode(id) + "/payment-reminder", null, null, null,
+				UnwrapMode.DATA, PaymentReminder.class);
+	}
+
+	/**
+	 * Turns the payment reminder on or off or changes it. Errors {@code 422 PAYMENT_REMINDER_DAYS_INVALID} and
+	 * {@code PAYMENT_REMINDER_REPLY_TO_INVALID}.
+	 */
+	public CompletableFuture<Result<PaymentReminder>> setPaymentReminder(String id, SetPaymentReminderParams params) {
+		return http.request(HttpMethod.PUT, BASE + "/" + encode(id) + "/payment-reminder", params, null, null,
+				UnwrapMode.DATA, PaymentReminder.class);
+	}
+
+	/** Same with a raw body that keeps {@code null} values ({@code "replyTo": null} goes back to the owner's e-mail). */
+	public CompletableFuture<Result<PaymentReminder>> setPaymentReminder(String id, Map<String, Object> body) {
+		return http.request(HttpMethod.PUT, BASE + "/" + encode(id) + "/payment-reminder", body, null, null,
+				UnwrapMode.DATA, PaymentReminder.class);
 	}
 
 	/** Pix key of the company; {@code data} is {@code null} when it has none. */

@@ -4,7 +4,7 @@
 
 Situação: a NFS-e está em produção. NF-e, NFC-e e CT-e funcionam por enquanto só em homologação (teste); a produção vem em breve. Regimes: MEI e Simples Nacional. Pix: estático pela chave da empresa, sem conciliação automática; a nota é marcada como paga à mão.
 
-Contrato: OpenAPI 0.4.0, 138 operações, cópia em [`src/test/resources/openapi.json`](src/test/resources/openapi.json). Toda operação tem método, e o teste de cobertura confere. A lista completa de recursos e métodos está no [README.md](README.md).
+Contrato: OpenAPI 0.6.0, 146 operações, cópia em [`src/test/resources/openapi.json`](src/test/resources/openapi.json). Toda operação tem método, e o teste de cobertura confere. A lista completa de recursos e métodos está no [README.md](README.md).
 
 ## Instalação
 
@@ -12,7 +12,7 @@ Contrato: OpenAPI 0.4.0, 138 operações, cópia em [`src/test/resources/openapi
 <dependency>
   <groupId>com.arquivix.notas</groupId>
   <artifactId>arquivix-notas</artifactId>
-  <version>0.5.0</version>
+  <version>0.6.0</version>
 </dependency>
 ```
 
@@ -70,6 +70,33 @@ Cadastre a chave Pix da empresa uma vez: toda nota autorizada passa a levar um P
 arquivix.companies().setPixKey(empresaId, new SetPixKeyParams("cnpj", "12345678000195", null)).join();
 InvoicePix pix = ((Result.Ok<InvoicePix>) arquivix.invoices().pix(notaId).join()).data(); // copiaECola(), amount()
 arquivix.invoices().markPaid(notaId).join(); // paidAt; unmarkPaid undoes it
+```
+
+## Lembrete de cobrança
+
+Desligado por padrão. Ligado, o cliente de cada NFS-e emitida a partir daí recebe no máximo 2 e-mails com o QR Code, o Pix copia e cola e o link da nota, enquanto ela estiver autorizada e não marcada como paga, e a empresa tiver chave Pix. O cliente pode parar pelo link do e-mail.
+
+```java
+arquivix.companies().setPaymentReminder(empresaId, new SetPaymentReminderParams(true, 3, null)).join(); // 1 a 30 dias
+```
+
+## NFS-e emitidas fora do Arquivix Notas (somente leitura)
+
+Notas importadas do portal nacional: as que a empresa emitiu em outro lugar (`issued`) e as que recebeu como tomadora (`received`). Não gastam crédito; cancelar ou substituir uma delas aqui responde `409 EXTERNAL_INVOICE_READ_ONLY`.
+
+```java
+arquivix.externalInvoices().list(empresaId, "issued", 2026, 50, null).join();
+arquivix.companies().revenueSummary(empresaId, 2026, "externa").join(); // faturadoPorOrigem(): arquivix e externa
+arquivix.invoices().overview("30d", "all").join();
+```
+
+## Aparelhos e preferências de push (pessoa logada)
+
+`devices()` e `notificationPreferences()` são da pessoa logada no app: com chave de API respondem `403 USER_REQUIRED`.
+
+```java
+arquivix.devices().register(new RegisterDeviceParams(tokenFcm, "ios")).join();
+arquivix.notificationPreferences().update(new NotificationPreferences.Push(null, null, null, false, null)).join();
 ```
 
 ## Preferências de e-mail

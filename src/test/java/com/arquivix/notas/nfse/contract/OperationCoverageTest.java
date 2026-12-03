@@ -18,6 +18,9 @@ import java.util.regex.Pattern;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.RecordedRequest;
 import org.junit.jupiter.api.Test;
+import com.arquivix.notas.nfse.types.NotificationPreferences;
+import com.arquivix.notas.nfse.types.RegisterDeviceParams;
+import com.arquivix.notas.nfse.types.SetPaymentReminderParams;
 import com.arquivix.notas.nfse.types.SetPixKeyParams;
 import com.arquivix.notas.nfse.Arquivix;
 import com.arquivix.notas.nfse.TestHarness;
@@ -43,7 +46,7 @@ import com.arquivix.notas.nfse.types.UpsertFiscalProfile;
 import com.arquivix.notas.nfse.types.WebhookCreateParams;
 
 /**
- * Contract coverage: loads the vendored {@code openapi.json} (contract 0.5.0, 138 operations) and checks that every
+ * Contract coverage: loads the vendored {@code openapi.json} (contract 0.6.0, 146 operations) and checks that every
  * {@code operationId} is implemented and that calling the SDK method sends the HTTP method and path
  * the contract declares, with the {@code x-api-key} header, the required query parameters and the
  * {@code Idempotency-Key} header on the operations that take it.
@@ -229,6 +232,19 @@ class OperationCoverageTest extends TestHarness {
 		op("invoices_unmarkPaid", "invoices().unmarkPaid", c -> c.invoices().unmarkPaid(ID));
 		op("serviceCodes_suggest", "serviceCodes().suggest", c -> c.serviceCodes().suggest("sites", ID));
 		op("companies_revenueSummary", "companies().revenueSummary", c -> c.companies().revenueSummary(ID, 2026));
+		op("companies_getPaymentReminder", "companies().getPaymentReminder",
+				c -> c.companies().getPaymentReminder(ID));
+		op("companies_setPaymentReminder", "companies().setPaymentReminder",
+				c -> c.companies().setPaymentReminder(ID, new SetPaymentReminderParams(true, 3, null)));
+		op("devices_register", "devices().register",
+				c -> c.devices().register(new RegisterDeviceParams("fcm-token", "android")));
+		op("devices_delete", "devices().delete", c -> c.devices().delete(ID));
+		op("notificationPreferences_get", "notificationPreferences().get", c -> c.notificationPreferences().get());
+		op("notificationPreferences_update", "notificationPreferences().update",
+				c -> c.notificationPreferences().update(new NotificationPreferences.Push(null, null, false, null, null)));
+		op("externalInvoices_list", "externalInvoices().list",
+				c -> c.externalInvoices().list(ID, "issued", 2026, 10, null));
+		op("externalInvoices_get", "externalInvoices().get", c -> c.externalInvoices().get(ID));
 		op("cte_list", "cte().list", c -> c.cte().list(ID, "authorized", 10, "c1"));
 		op("cte_create", "cte().create", c -> c.cte().create(Map.of("companyId", ID), "key-1"));
 		op("cte_get", "cte().get", c -> c.cte().get(ID));
@@ -289,9 +305,9 @@ class OperationCoverageTest extends TestHarness {
 	}
 
 	@Test
-	void theContractIsVersion040With138Operations() throws Exception {
-		assertThat(spec().get("info").get("version").asText()).isEqualTo("0.5.0");
-		assertThat(operations()).hasSize(138);
+	void theContractIsVersion060With146Operations() throws Exception {
+		assertThat(spec().get("info").get("version").asText()).isEqualTo("0.6.0");
+		assertThat(operations()).hasSize(146);
 	}
 
 	@Test

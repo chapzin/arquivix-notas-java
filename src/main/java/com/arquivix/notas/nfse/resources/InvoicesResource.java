@@ -251,6 +251,15 @@ public final class InvoicesResource {
 	}
 
 	/**
+	 * Overview with {@code source}: {@code arquivix} (default), {@code all} (also the NFS-e the company issued
+	 * elsewhere, imported from the national portal) or {@code external} (only those).
+	 */
+	public CompletableFuture<Result<InvoiceOverview>> overview(String period, String source) {
+		return http.request(HttpMethod.GET, BASE + "/overview", null, Query.of("period", period, "source", source),
+				null, UnwrapMode.DATA, InvoiceOverview.class);
+	}
+
+	/**
 	 * Resolves invoices in {@code manual_review} (up to 100). {@code action} is {@code retry} (send again
 	 * with the same DPS, never issues twice) or {@code discard} (reject, only after the portal confirms
 	 * the DPS was never registered).

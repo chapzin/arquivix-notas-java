@@ -10,7 +10,7 @@
 
 Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
-Full API reference: <https://notas.arquivix.com/en/docs>. OpenAPI contract (0.4.0, 138 operations): <https://notas.arquivix.com/openapi.json>.
+Full API reference: <https://notas.arquivix.com/en/docs>. OpenAPI contract (0.6.0, 146 operations): <https://notas.arquivix.com/openapi.json>.
 
 ## Install
 
@@ -18,7 +18,7 @@ Full API reference: <https://notas.arquivix.com/en/docs>. OpenAPI contract (0.4.
 <dependency>
   <groupId>com.arquivix.notas</groupId>
   <artifactId>arquivix-notas</artifactId>
-  <version>0.5.0</version>
+  <version>0.6.0</version>
 </dependency>
 ```
 
@@ -172,7 +172,7 @@ RevenueSummary summary = ((Result.Ok<RevenueSummary>) arquivix.companies()
 // summary.excesso() ("ate_20", "acima_20" or null), excessoEfeito(), avisoAnoAnterior() (MEI above the limit; all three null outside the MEI)
 ```
 
-`faixa` is `ok`, `atencao`, `passou` or `null`; the field names follow the API (Portuguese, snake_case on the wire).
+`faixa` is `ok`, `atencao`, `passou` or `null`; the field names follow the API (Portuguese, snake_case on the wire). The NFS-e the company issued outside Arquivix Notas, imported from the national portal, count too: `revenueSummary(companyId, 2026, "externa")` filters by `origem` (`todas`, `arquivix`, `externa`), `faturadoPorOrigem()` has both totals, and the limit fields always add both origins.
 
 ### NF-e, NFC-e and CT-e (homologação)
 
@@ -204,6 +204,33 @@ Save the company Pix key once: every authorized note then carries a static Pix (
 arquivix.companies().setPixKey(companyId, new SetPixKeyParams("cnpj", "12345678000195", null)).join();
 InvoicePix pix = ((Result.Ok<InvoicePix>) arquivix.invoices().pix(invoiceId).join()).data(); // copiaECola(), amount()
 arquivix.invoices().markPaid(invoiceId).join(); // paidAt; unmarkPaid undoes it
+```
+
+### Payment reminder
+
+Off by default. When on, the customer of each NFS-e issued from then on gets at most 2 e-mails with the QR Code, the Pix copia e cola and the link of the note, while the note is authorized and not marked paid, and the company has a Pix key. The customer can stop them from the link in the e-mail.
+
+```java
+arquivix.companies().setPaymentReminder(companyId, new SetPaymentReminderParams(true, 3, "financeiro@example.com")).join();
+// daysAfterIssue 1 to 30; 422 PAYMENT_REMINDER_DAYS_INVALID or PAYMENT_REMINDER_REPLY_TO_INVALID
+```
+
+### NFS-e issued outside Arquivix Notas (read only)
+
+NFS-e imported from the national portal: those the company issued elsewhere (`issued`) and those it received as taker (`received`). They never use credits; cancelling or replacing one here answers `409 EXTERNAL_INVOICE_READ_ONLY`.
+
+```java
+arquivix.externalInvoices().list(companyId, "issued", 2026, 50, null).join();
+arquivix.invoices().overview("30d", "all").join(); // source: arquivix (default), all or external
+```
+
+### Push devices and preferences (signed-in person)
+
+`devices()` and `notificationPreferences()` belong to a person signed in to the app: called with an API key they answer `403 USER_REQUIRED`.
+
+```java
+arquivix.devices().register(new RegisterDeviceParams(fcmToken, "android")).join();
+arquivix.notificationPreferences().update(new NotificationPreferences.Push(null, null, false, null, null)).join();
 ```
 
 ### E-mail preferences
@@ -304,14 +331,16 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 
 ## Resources
 
-All 138 operations of the contract are covered (`OperationCoverageTest` checks it against `src/test/resources/openapi.json`).
+All 146 operations of the contract are covered (`OperationCoverageTest` checks it against `src/test/resources/openapi.json`).
 
-- **companies**: create, get, update, remove, list, iterate, revenueSummary, getNfeSettings, updateNfeSettings, getPixKey, setPixKey, deletePixKey
+- **companies**: create, get, update, remove, list, iterate, revenueSummary, getNfeSettings, updateNfeSettings, getPixKey, setPixKey, deletePixKey, getPaymentReminder, setPaymentReminder
 - **certificates**: upload, list, remove, procurador
 - **invoices**: create, createBatch, calculate, get, list, iterate, events, pdf, xml, downloadUrl, sendEmail, cancel, substitute, overview, review; NF-e/NFC-e: createNfe, validate, getByExternalId, resubmit, correct, discard, sync, eventXml, numbering, numberGaps, createInutilization, listInutilizations, inutilizationXml, pix, markPaid, unmarkPaid
 - **cte**: readiness, create, list, iterate, get, resubmit, cancel, correct, discard, sync, events, eventXml, pdf, xml
 - **serviceCodes**: suggest
 - **emailPreferences**: get, update
+- **externalInvoices**: list, iterate, get
+- **devices**: register, delete; **notificationPreferences**: get, update (signed-in person only)
 - **schedules**: list, iterate, get, update, pause, resume, cancel, listRuns, iterateRuns
 - **imports**: start, list, get, emit, listRows, iterateRows, updateRow, discard, downloadTemplate, downloadErrors
 - **customers**: search, iterate, get, update, remove; **cnpj**: lookup; **serviceFavorites**: list, create, remove

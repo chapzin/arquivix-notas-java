@@ -7,6 +7,9 @@ import java.util.Locale;
 import com.arquivix.notas.nfse.resources.AccountantPackageResource;
 import com.arquivix.notas.nfse.resources.BillingResource;
 import com.arquivix.notas.nfse.resources.CertificatesResource;
+import com.arquivix.notas.nfse.resources.DevicesResource;
+import com.arquivix.notas.nfse.resources.ExternalInvoicesResource;
+import com.arquivix.notas.nfse.resources.NotificationPreferencesResource;
 import com.arquivix.notas.nfse.resources.CteResource;
 import com.arquivix.notas.nfse.resources.EmailPreferencesResource;
 import com.arquivix.notas.nfse.resources.ServiceCodesResource;
@@ -67,6 +70,9 @@ public final class Arquivix {
 	private final CteResource cte;
 	private final ServiceCodesResource serviceCodes;
 	private final EmailPreferencesResource emailPreferences;
+	private final ExternalInvoicesResource externalInvoices;
+	private final DevicesResource devices;
+	private final NotificationPreferencesResource notificationPreferences;
 	private final FiscalProfilesResource fiscalProfiles;
 	private final ServiceTaxProfilesResource serviceTaxProfiles;
 	private final SchedulesResource schedules;
@@ -92,6 +98,9 @@ public final class Arquivix {
 		this.cte = new CteResource(http);
 		this.serviceCodes = new ServiceCodesResource(http);
 		this.emailPreferences = new EmailPreferencesResource(http);
+		this.externalInvoices = new ExternalInvoicesResource(http);
+		this.devices = new DevicesResource(http);
+		this.notificationPreferences = new NotificationPreferencesResource(http);
 		this.fiscalProfiles = new FiscalProfilesResource(http);
 		this.serviceTaxProfiles = new ServiceTaxProfilesResource(http);
 		this.schedules = new SchedulesResource(http);
@@ -174,6 +183,21 @@ public final class Arquivix {
 	/** Service code suggestion (preview, outside the published contract). */
 	public EmailPreferencesResource emailPreferences() {
 		return emailPreferences;
+	}
+
+	/** NFS-e imported read only from the national portal. */
+	public ExternalInvoicesResource externalInvoices() {
+		return externalInvoices;
+	}
+
+	/** Push devices of the signed-in person (a person's session, not an API key). */
+	public DevicesResource devices() {
+		return devices;
+	}
+
+	/** Push preferences of the signed-in person (a person's session, not an API key). */
+	public NotificationPreferencesResource notificationPreferences() {
+		return notificationPreferences;
 	}
 
 	public ServiceCodesResource serviceCodes() {

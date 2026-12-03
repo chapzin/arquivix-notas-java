@@ -10,12 +10,17 @@ import java.util.List;
  * art. 18-A, §7º); {@code excessoEfeito} says in Portuguese what that means, with the provision;
  * {@code avisoAnoAnterior} warns that the previous year went above its own limit. All three are null outside the
  * MEI.
+ *
+ * <p>{@code origem} ({@code todas}, {@code arquivix} or {@code externa}) filters {@code faturadoAno}, {@code porMes}
+ * and the tops; {@code faturadoPorOrigem} has the total of each origin, and the limit fields always add both.
  */
 public record RevenueSummary(
 		@JsonProperty("company_id") String companyId,
 		Integer year,
 		String regime,
+		String origem,
 		@JsonProperty("faturado_ano") Double faturadoAno,
+		@JsonProperty("faturado_por_origem") ByOrigin faturadoPorOrigem,
 		@JsonProperty("por_mes") List<Double> porMes,
 		@JsonProperty("limite_vigente") Double limiteVigente,
 		@JsonProperty("limite_regra") String limiteRegra,
@@ -27,6 +32,9 @@ public record RevenueSummary(
 		@JsonProperty("aviso_ano_anterior") String avisoAnoAnterior,
 		@JsonProperty("top_clientes") List<TopCustomer> topClientes,
 		@JsonProperty("top_servicos") List<TopService> topServicos) {
+
+	/** Year total of each origin: issued in Arquivix Notas and imported from the national portal. */
+	public record ByOrigin(Double arquivix, Double externa) {}
 
 	/** A customer among the largest of the year. */
 	public record TopCustomer(String nome, Double total) {}

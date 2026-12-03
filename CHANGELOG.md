@@ -6,6 +6,21 @@
 
 - README: "AI agents (MCP)" section with the one-line connection for Claude Code and Cursor, a sample prompt and the link to the prompt recipes.
 
+## 0.6.0 (2026-12-03)
+
+Follows the public API contract of `src/test/resources/openapi.json` (146 operations; `info.version` 0.6.0).
+
+### Added
+
+- Payment reminder: `companies().getPaymentReminder|setPaymentReminder` (`/companies/{id}/payment-reminder`), `PaymentReminder`, `SetPaymentReminderParams` (`enabled`, `daysAfterIssue` 1–30, `replyTo`) and a `Map` overload to send `"replyTo": null`. Errors `422 PAYMENT_REMINDER_DAYS_INVALID` and `PAYMENT_REMINDER_REPLY_TO_INVALID`.
+- Push devices and preferences of a signed-in person: `devices().register|delete` (`404 DEVICE_NOT_FOUND`) and `notificationPreferences().get|update`. An API key answers `403 USER_REQUIRED`.
+- NFS-e imported read only from the national portal: `externalInvoices().list|iterate|get` (`company_id`, `direction`, `year`), `ExternalInvoice`. Cancelling or replacing one answers `409 EXTERNAL_INVOICE_READ_ONLY`.
+- `invoices().overview(period, source)` and `InvoiceOverview.source`; `companies().revenueSummary(id, year, origem)`, `RevenueSummary.origem` and `faturadoPorOrigem`.
+
+### Changed
+
+- `InvoiceOverview` and `RevenueSummary` records gained components (`source`; `origem`, `faturadoPorOrigem`): code that calls their constructors needs the new arguments.
+
 ## 0.5.0 (2026-12-03)
 
 Follows the public API contract of `spec/openapi.json` (138 operations, 51 webhook events; `info.version` 0.5.0).
