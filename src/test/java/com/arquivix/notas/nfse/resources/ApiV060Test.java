@@ -179,4 +179,15 @@ class ApiV060Test extends TestHarness {
 		assertThat(explained.ondeCorrigir()).isEqualTo("Empresa > Numeração");
 		assertThat(explained.acao()).isEqualTo("falar_com_suporte");
 	}
+
+	@Test
+	void companyKeepsNewAndUnknownAgreementStatus() throws Exception {
+		for (String status : new String[] {"no_national_issuer", "status_from_the_future"}) {
+			enqueueJson(200, "{\"data\":{\"id\":\"c1\",\"status\":\"ready\",\"setupGaps\":[],"
+					+ "\"municipalityAgreement\":{\"status\":\"" + status + "\",\"agreementType\":null,"
+					+ "\"checkedAt\":\"2026-12-03T12:00:00Z\"}}}");
+			assertThat(await(arquivix().companies().get("c1")).municipalityAgreement().status()).isEqualTo(status);
+			takeRequest();
+		}
+	}
 }
