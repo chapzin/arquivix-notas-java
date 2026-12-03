@@ -71,9 +71,9 @@ class ApiV060Test extends TestHarness {
 
 	@Test
 	void paymentReminderDaysOutOfRange() throws Exception {
-		enqueueJson(422, "{\"code\":\"PAYMENT_REMINDER_DAYS_INVALID\",\"message\":\"1 a 30 dias.\"}");
+		enqueueJson(422, "{\"code\":\"ERROR_PAYMENT_REMINDER_DAYS_INVALID\",\"message\":\"1 a 30 dias.\"}");
 		var err = awaitErr(arquivix().companies().setPaymentReminder("c1", new SetPaymentReminderParams(null, 31, null)));
-		assertThat(err.error().code()).isEqualTo("PAYMENT_REMINDER_DAYS_INVALID");
+		assertThat(err.error().code()).isEqualTo("ERROR_PAYMENT_REMINDER_DAYS_INVALID");
 	}
 
 	@Test
@@ -94,10 +94,10 @@ class ApiV060Test extends TestHarness {
 
 	@Test
 	void devicesWithAnApiKeyAnswerUserRequired() throws Exception {
-		enqueueJson(403, "{\"code\":\"USER_REQUIRED\",\"message\":\"Somente com sessão.\"}");
+		enqueueJson(403, "{\"code\":\"ERROR_USER_REQUIRED\",\"message\":\"Somente com sessão.\"}");
 		var err = awaitErr(arquivix().devices().register(new RegisterDeviceParams("t", "ios")));
 		assertThat(err.error().status()).isEqualTo(403);
-		assertThat(err.error().code()).isEqualTo("USER_REQUIRED");
+		assertThat(err.error().code()).isEqualTo("ERROR_USER_REQUIRED");
 	}
 
 	@Test
@@ -133,9 +133,9 @@ class ApiV060Test extends TestHarness {
 
 	@Test
 	void cancellingAnExternalInvoiceIsReadOnly() throws Exception {
-		enqueueJson(409, "{\"code\":\"EXTERNAL_INVOICE_READ_ONLY\",\"message\":\"Somente leitura.\"}");
+		enqueueJson(409, "{\"code\":\"ERROR_EXTERNAL_INVOICE_READ_ONLY\",\"message\":\"Somente leitura.\"}");
 		var err = awaitErr(arquivix().invoices().get("e1"));
-		assertThat(err.error().code()).isEqualTo("EXTERNAL_INVOICE_READ_ONLY");
+		assertThat(err.error().code()).isEqualTo("ERROR_EXTERNAL_INVOICE_READ_ONLY");
 	}
 
 	@Test

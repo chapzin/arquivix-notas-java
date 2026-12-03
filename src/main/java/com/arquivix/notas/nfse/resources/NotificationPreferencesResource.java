@@ -9,7 +9,7 @@ import com.arquivix.notas.nfse.transport.UnwrapMode;
 import com.arquivix.notas.nfse.types.NotificationPreferences;
 
 /**
- * Push preferences of the signed-in person. Needs a person's session: an API key answers {@code 403 USER_REQUIRED}.
+ * Push preferences of the signed-in person. Needs a person's session: an API key answers {@code 403 ERROR_USER_REQUIRED}.
  */
 public final class NotificationPreferencesResource {
 

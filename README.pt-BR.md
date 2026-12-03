@@ -82,7 +82,7 @@ arquivix.companies().setPaymentReminder(empresaId, new SetPaymentReminderParams(
 
 ## NFS-e emitidas fora do Arquivix Notas (somente leitura)
 
-Notas importadas do portal nacional: as que a empresa emitiu em outro lugar (`issued`) e as que recebeu como tomadora (`received`). Não gastam crédito; cancelar ou substituir uma delas aqui responde `409 EXTERNAL_INVOICE_READ_ONLY`.
+Notas importadas do portal nacional: as que a empresa emitiu em outro lugar (`issued`) e as que recebeu como tomadora (`received`). Não gastam crédito; cancelar ou substituir uma delas aqui responde `409 ERROR_EXTERNAL_INVOICE_READ_ONLY`.
 
 ```java
 arquivix.externalInvoices().list(empresaId, "issued", 2026, 50, null).join();
@@ -92,7 +92,7 @@ arquivix.invoices().overview("30d", "all").join();
 
 ## Aparelhos e preferências de push (pessoa logada)
 
-`devices()` e `notificationPreferences()` são da pessoa logada no app: com chave de API respondem `403 USER_REQUIRED`.
+`devices()` e `notificationPreferences()` são da pessoa logada no app: com chave de API respondem `403 ERROR_USER_REQUIRED`.
 
 ```java
 arquivix.devices().register(new RegisterDeviceParams(tokenFcm, "ios")).join();

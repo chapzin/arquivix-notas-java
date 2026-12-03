@@ -12,9 +12,9 @@ Follows the public API contract of `src/test/resources/openapi.json` (146 operat
 
 ### Added
 
-- Payment reminder: `companies().getPaymentReminder|setPaymentReminder` (`/companies/{id}/payment-reminder`), `PaymentReminder`, `SetPaymentReminderParams` (`enabled`, `daysAfterIssue` 1–30, `replyTo`) and a `Map` overload to send `"replyTo": null`. Errors `422 PAYMENT_REMINDER_DAYS_INVALID` and `PAYMENT_REMINDER_REPLY_TO_INVALID`.
-- Push devices and preferences of a signed-in person: `devices().register|delete` (`404 DEVICE_NOT_FOUND`) and `notificationPreferences().get|update`. An API key answers `403 USER_REQUIRED`.
-- NFS-e imported read only from the national portal: `externalInvoices().list|iterate|get` (`company_id`, `direction`, `year`), `ExternalInvoice`. Cancelling or replacing one answers `409 EXTERNAL_INVOICE_READ_ONLY`.
+- Payment reminder: `companies().getPaymentReminder|setPaymentReminder` (`/companies/{id}/payment-reminder`), `PaymentReminder`, `SetPaymentReminderParams` (`enabled`, `daysAfterIssue` 1–30, `replyTo`) and a `Map` overload to send `"replyTo": null`. Errors `422 ERROR_PAYMENT_REMINDER_DAYS_INVALID` and `ERROR_PAYMENT_REMINDER_REPLY_TO_INVALID`.
+- Push devices and preferences of a signed-in person: `devices().register|delete` (`404 ERROR_DEVICE_NOT_FOUND`) and `notificationPreferences().get|update`. An API key answers `403 ERROR_USER_REQUIRED`.
+- NFS-e imported read only from the national portal: `externalInvoices().list|iterate|get` (`company_id`, `direction`, `year`), `ExternalInvoice`. Cancelling or replacing one answers `409 ERROR_EXTERNAL_INVOICE_READ_ONLY`.
 - `invoices().overview(period, source)` and `InvoiceOverview.source`; `companies().revenueSummary(id, year, origem)`, `RevenueSummary.origem` and `faturadoPorOrigem`.
 
 ### Changed

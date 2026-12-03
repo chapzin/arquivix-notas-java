@@ -104,8 +104,8 @@ public final class CompaniesResource {
 	}
 
 	/**
-	 * Turns the payment reminder on or off or changes it. Errors {@code 422 PAYMENT_REMINDER_DAYS_INVALID} and
-	 * {@code PAYMENT_REMINDER_REPLY_TO_INVALID}.
+	 * Turns the payment reminder on or off or changes it. Errors {@code 422 ERROR_PAYMENT_REMINDER_DAYS_INVALID} and
+	 * {@code ERROR_PAYMENT_REMINDER_REPLY_TO_INVALID}.
 	 */
 	public CompletableFuture<Result<PaymentReminder>> setPaymentReminder(String id, SetPaymentReminderParams params) {
 		return http.request(HttpMethod.PUT, BASE + "/" + encode(id) + "/payment-reminder", params, null, null,

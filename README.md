@@ -212,12 +212,12 @@ Off by default. When on, the customer of each NFS-e issued from then on gets at 
 
 ```java
 arquivix.companies().setPaymentReminder(companyId, new SetPaymentReminderParams(true, 3, "financeiro@example.com")).join();
-// daysAfterIssue 1 to 30; 422 PAYMENT_REMINDER_DAYS_INVALID or PAYMENT_REMINDER_REPLY_TO_INVALID
+// daysAfterIssue 1 to 30; 422 ERROR_PAYMENT_REMINDER_DAYS_INVALID or ERROR_PAYMENT_REMINDER_REPLY_TO_INVALID
 ```
 
 ### NFS-e issued outside Arquivix Notas (read only)
 
-NFS-e imported from the national portal: those the company issued elsewhere (`issued`) and those it received as taker (`received`). They never use credits; cancelling or replacing one here answers `409 EXTERNAL_INVOICE_READ_ONLY`.
+NFS-e imported from the national portal: those the company issued elsewhere (`issued`) and those it received as taker (`received`). They never use credits; cancelling or replacing one here answers `409 ERROR_EXTERNAL_INVOICE_READ_ONLY`.
 
 ```java
 arquivix.externalInvoices().list(companyId, "issued", 2026, 50, null).join();
@@ -226,7 +226,7 @@ arquivix.invoices().overview("30d", "all").join(); // source: arquivix (default)
 
 ### Push devices and preferences (signed-in person)
 
-`devices()` and `notificationPreferences()` belong to a person signed in to the app: called with an API key they answer `403 USER_REQUIRED`.
+`devices()` and `notificationPreferences()` belong to a person signed in to the app: called with an API key they answer `403 ERROR_USER_REQUIRED`.
 
 ```java
 arquivix.devices().register(new RegisterDeviceParams(fcmToken, "android")).join();
