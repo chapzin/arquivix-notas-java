@@ -6,6 +6,10 @@
 
 - `RevenueSummary.proximoDas()` (`RevenueSummary.NextDas`): the next DAS-MEI of a MEI (`vencimento` YYYY-MM-DD, `competencia` YYYY-MM, `adiadoPor` `sábado` | `domingo` | `feriado nacional` | null). Null outside the MEI. The record gains a component at the end, after `limiteBase`.
 
+### Breaking
+
+- `RevenueSummary` gained the component `proximoDas` (type `RevenueSummary.NextDas`) at the end, after `limiteBase`. Code that calls the canonical constructor with every argument (usually tests and fakes) must now pass one more argument: the `NextDas` or `null`. Reading the record from the API and its accessors are unchanged.
+
 ### Changed
 
 - The vendored contract follows the API again (`info.version` 0.6.0, 146 operations): `MunicipalityAgreement` status may be `no_national_issuer` (the municipality is not set up for the national issuers, E0039), and the descriptions of the calculation `pendencias` and of the agreement status were updated. The SDK keeps any status it does not know yet as it came. The contract notes `CHANGELOG.md` and `README.md` now sit next to the contract in `src/test/resources/`.
