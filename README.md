@@ -10,7 +10,7 @@
 
 Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
-Full API reference: <https://notas.arquivix.com/en/docs>. OpenAPI contract (0.7.0, 147 operations): <https://notas.arquivix.com/openapi.json>.
+Full API reference: <https://notas.arquivix.com/en/docs>. OpenAPI contract (0.8.0, 150 operations): <https://notas.arquivix.com/openapi.json>.
 
 ## Install
 
@@ -18,7 +18,7 @@ Full API reference: <https://notas.arquivix.com/en/docs>. OpenAPI contract (0.7.
 <dependency>
   <groupId>com.arquivix.notas</groupId>
   <artifactId>arquivix-notas</artifactId>
-  <version>0.7.0</version>
+  <version>0.8.0</version>
 </dependency>
 ```
 
@@ -224,6 +224,27 @@ arquivix.companies().setPaymentReminder(companyId, new SetPaymentReminderParams(
 // daysAfterIssue 1 to 30; 422 ERROR_PAYMENT_REMINDER_DAYS_INVALID or ERROR_PAYMENT_REMINDER_REPLY_TO_INVALID
 ```
 
+### Payment marks the invoice as paid
+
+A payment platform connection chooses what a paid sale does with `issueOnPayment`: `false` (the default for a new connection) marks as paid the authorized NFS-e already issued, found by the reference the platform sends or by the customer CPF/CNPJ and amount, and never issues; `true` issues an invoice per paid sale. Issuing on payment works in Test only for now; in Production it is coming soon (`409 ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED`). A refund or dispute undoes the mark. `credentialHints` shows the last 4 characters of each secret you gave; a secret is never returned whole. Payments that marked no invoice (`paymentMatch` `ambiguous`, with `candidates`, or `unmatched`) wait for you to say which invoice they are for:
+
+```java
+Result<IntegrationConnection> conn = arquivix.integrations().connections().update(connectionId, false).join();
+// conn: credentialHints() {"access_token": "WXYZ"}; a secret never comes back whole
+
+Result<List<IntegrationUnmatchedPayment>> unmatched =
+		arquivix.integrations().payments().listUnmatched("test", 20).join();
+if (unmatched instanceof Result.Ok<List<IntegrationUnmatchedPayment>> ok) {
+	for (IntegrationUnmatchedPayment payment : ok.data()) {
+		// payment.operation().paymentMatch(): "ambiguous" or "unmatched"
+		if (!payment.candidates().isEmpty()) {
+			arquivix.integrations().operations()
+					.matchPayment(payment.operation().id(), payment.candidates().get(0).invoiceId()).join();
+		}
+	}
+}
+```
+
 ### NFS-e issued outside Arquivix Notas (read only)
 
 NFS-e imported from the national portal: those the company issued elsewhere (`issued`) and those it received as taker (`received`). They never use credits; cancelling or replacing one here answers `409 ERROR_EXTERNAL_INVOICE_READ_ONLY`.
@@ -340,7 +361,7 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 
 ## Resources
 
-All 147 operations of the contract are covered (`OperationCoverageTest` checks it against `src/test/resources/openapi.json`).
+All 150 operations of the contract are covered (`OperationCoverageTest` checks it against `src/test/resources/openapi.json`).
 
 - **companies**: create, get, update, remove, list, iterate, revenueSummary, getNfeSettings, updateNfeSettings, getPixKey, setPixKey, deletePixKey, getPaymentReminder, setPaymentReminder
 - **certificates**: upload, list, remove, procurador
@@ -355,7 +376,7 @@ All 147 operations of the contract are covered (`OperationCoverageTest` checks i
 - **customers**: search, iterate, get, update, remove; **cnpj**: lookup; **serviceFavorites**: list, create, remove
 - **accountantPackage**: get, update, send, listSends; **invoicePackage**: summary, download
 - **dpsSequence**: get, set, check, confirm; **fiscalProfiles**: list, upsert, approve; **serviceTaxProfiles**: list, create, update, remove, approve
-- **integrations**: listProviders; `connections()` (list, create, get, validate, updateCredentials, activate, pause, disconnect, listRules, replaceRules, listEvents, listOperations); `operations()` (listPending, get, ignore, resolve, completeCustomer, retry)
+- **integrations**: listProviders; `connections()` (list, create, get, update, validate, updateCredentials, activate, pause, disconnect, listRules, replaceRules, listEvents, listOperations); `operations()` (listPending, get, ignore, resolve, completeCustomer, retry, matchPayment); `payments()` (listUnmatched)
 - **fiscalPortal**: status
 - **webhooks**: list, create, remove, test; **deliveries**: list, iterate, stats, retry (a test key cannot reach live webhooks; URLs on private networks are refused)
 - **credits**: balance (`planRemaining` + `avulsoBalance`), plans, history, iterateHistory, previewPurchase

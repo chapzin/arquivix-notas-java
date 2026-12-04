@@ -46,7 +46,7 @@ import com.arquivix.notas.nfse.types.UpsertFiscalProfile;
 import com.arquivix.notas.nfse.types.WebhookCreateParams;
 
 /**
- * Contract coverage: loads the vendored {@code openapi.json} (contract 0.7.0, 147 operations) and checks that every
+ * Contract coverage: loads the vendored {@code openapi.json} (contract 0.8.0, 150 operations) and checks that every
  * {@code operationId} is implemented and that calling the SDK method sends the HTTP method and path
  * the contract declares, with the {@code x-api-key} header, the required query parameters and the
  * {@code Idempotency-Key} header on the operations that take it.
@@ -179,6 +179,12 @@ class OperationCoverageTest extends TestHarness {
 						body("{\"taxId\":\"12345678909\",\"name\":\"x\"}", CompleteCustomer.class)));
 		op("integrationOperations_retry", "integrations().operations().retry",
 				c -> c.integrations().operations().retry(ID));
+		op("integrationConnections_update", "integrations().connections().update",
+				c -> c.integrations().connections().update(ID, false));
+		op("integrationOperations_matchPayment", "integrations().operations().matchPayment",
+				c -> c.integrations().operations().matchPayment(ID, ID));
+		op("integrationPayments_listUnmatched", "integrations().payments().listUnmatched",
+				c -> c.integrations().payments().listUnmatched("test", 10));
 		op("integrations_listProviders", "integrations().listProviders", c -> c.integrations().listProviders());
 		op("invoices_list", "invoices().list",
 				c -> c.invoices().list(ID, "authorized", "2026-11-01", "2026-11-30", "ext-1", "12345678909", 10, "c1"));
@@ -306,9 +312,9 @@ class OperationCoverageTest extends TestHarness {
 	}
 
 	@Test
-	void theContractIsVersion070With147Operations() throws Exception {
-		assertThat(spec().get("info").get("version").asText()).isEqualTo("0.7.0");
-		assertThat(operations()).hasSize(147);
+	void theContractIsVersion080With150Operations() throws Exception {
+		assertThat(spec().get("info").get("version").asText()).isEqualTo("0.8.0");
+		assertThat(operations()).hasSize(150);
 	}
 
 	@Test

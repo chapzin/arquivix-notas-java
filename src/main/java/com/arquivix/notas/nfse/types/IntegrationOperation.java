@@ -12,7 +12,11 @@ public record IntegrationOperation(
 	String invoiceId,
 	String operationKey,
 	String paidAt,
-	String updatedAt) {
+	String updatedAt,
+	/** {@code matched}, {@code already_paid}, {@code ambiguous}, {@code unmatched}, {@code undone} (open string); null for a sale that issues. */
+	String paymentMatch,
+	/** The invoice this payment marked as paid. */
+	String paidInvoiceId) {
 
 	public record Customer(
 		String email,

@@ -4,7 +4,7 @@
 
 Situação: a NFS-e está em produção. NF-e, NFC-e e CT-e funcionam por enquanto só em homologação (teste); a produção vem em breve. Regimes: MEI e Simples Nacional. Pix: estático pela chave da empresa, sem conciliação automática; a nota é marcada como paga à mão.
 
-Contrato: OpenAPI 0.7.0, 147 operações, cópia em [`src/test/resources/openapi.json`](src/test/resources/openapi.json). Toda operação tem método, e o teste de cobertura confere. A lista completa de recursos e métodos está no [README.md](README.md).
+Contrato: OpenAPI 0.8.0, 150 operações, cópia em [`src/test/resources/openapi.json`](src/test/resources/openapi.json). Toda operação tem método, e o teste de cobertura confere. A lista completa de recursos e métodos está no [README.md](README.md).
 
 ## Instalação
 
@@ -12,7 +12,7 @@ Contrato: OpenAPI 0.7.0, 147 operações, cópia em [`src/test/resources/openapi
 <dependency>
   <groupId>com.arquivix.notas</groupId>
   <artifactId>arquivix-notas</artifactId>
-  <version>0.7.0</version>
+  <version>0.8.0</version>
 </dependency>
 ```
 
@@ -87,6 +87,27 @@ Desligado por padrão. Ligado, o cliente de cada NFS-e emitida a partir daí rec
 
 ```java
 arquivix.companies().setPaymentReminder(empresaId, new SetPaymentReminderParams(true, 3, null)).join(); // 1 a 30 dias
+```
+
+## Pagamento marca a nota como paga
+
+A conexão com a plataforma de pagamento escolhe o que a venda paga faz com `issueOnPayment`: `false` (padrão de conexão nova) marca como paga a NFS-e autorizada que já existe, achada pela referência que a plataforma manda ou pelo CPF/CNPJ do cliente e o valor, e nunca emite; `true` emite uma nota por venda paga. Emitir pelo pagamento funciona por enquanto só em Teste; em Produção vem em breve (`409 ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED`). Reembolso ou contestação desfaz a marcação. `credentialHints` mostra os 4 últimos caracteres de cada segredo informado; o segredo nunca volta inteiro. Pagamentos que não marcaram nota (`paymentMatch` `ambiguous`, com `candidates`, ou `unmatched`) esperam você dizer de qual nota são:
+
+```java
+Result<IntegrationConnection> conexao = arquivix.integrations().connections().update(conexaoId, false).join();
+// conexao: credentialHints() {"access_token": "WXYZ"}; o segredo nunca volta inteiro
+
+Result<List<IntegrationUnmatchedPayment>> pendentes =
+		arquivix.integrations().payments().listUnmatched("test", 20).join();
+if (pendentes instanceof Result.Ok<List<IntegrationUnmatchedPayment>> ok) {
+	for (IntegrationUnmatchedPayment pagamento : ok.data()) {
+		// pagamento.operation().paymentMatch(): "ambiguous" ou "unmatched"
+		if (!pagamento.candidates().isEmpty()) {
+			arquivix.integrations().operations()
+					.matchPayment(pagamento.operation().id(), pagamento.candidates().get(0).invoiceId()).join();
+		}
+	}
+}
 ```
 
 ## NFS-e emitidas fora do Arquivix Notas (somente leitura)

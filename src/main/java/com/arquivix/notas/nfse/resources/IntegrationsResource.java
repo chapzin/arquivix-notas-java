@@ -19,6 +19,7 @@ import com.arquivix.notas.nfse.types.IntegrationOperationRetry;
 import com.arquivix.notas.nfse.types.IntegrationProvider;
 import com.arquivix.notas.nfse.types.IntegrationRule;
 import com.arquivix.notas.nfse.types.IntegrationRuleInput;
+import com.arquivix.notas.nfse.types.IntegrationUnmatchedPayment;
 import com.arquivix.notas.nfse.types.PutRules;
 import com.arquivix.notas.nfse.types.UpdateCredentials;
 
@@ -31,11 +32,13 @@ public final class IntegrationsResource {
 	private final HttpTransport http;
 	private final Connections connections;
 	private final Operations operations;
+	private final Payments payments;
 
 	public IntegrationsResource(HttpTransport http) {
 		this.http = http;
 		this.connections = new Connections(http);
 		this.operations = new Operations(http);
+		this.payments = new Payments(http);
 	}
 
 	/** The connections sub-resource. */
@@ -46,6 +49,11 @@ public final class IntegrationsResource {
 	/** The operations (sales) sub-resource. */
 	public Operations operations() {
 		return operations;
+	}
+
+	/** Payments that marked no invoice as paid. */
+	public Payments payments() {
+		return payments;
 	}
 
 	/** Lists the payment platforms Arquivix can connect to. */
@@ -79,6 +87,16 @@ public final class IntegrationsResource {
 		public CompletableFuture<Result<IntegrationConnection>> get(String id) {
 			return http.request(HttpMethod.GET, path(id), null, null, null, UnwrapMode.DATA,
 					IntegrationConnection.class);
+		}
+
+		/**
+		 * Chooses what a paid sale does: {@code false} marks as paid the invoice already issued (never issues),
+		 * {@code true} issues an invoice per paid sale. Turning it on in live answers 409
+		 * {@code ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED} (coming soon).
+		 */
+		public CompletableFuture<Result<IntegrationConnection>> update(String id, boolean issueOnPayment) {
+			return http.request(HttpMethod.PATCH, path(id), Map.of("issueOnPayment", issueOnPayment), null, null,
+					UnwrapMode.DATA, IntegrationConnection.class);
 		}
 
 		/** Checks the credentials and identifies the external account. */
@@ -157,7 +175,13 @@ public final class IntegrationsResource {
 					null, null, UnwrapMode.DATA, IntegrationOperation.class);
 		}
 
-		/** Tries to issue the invoice of an operation again. */
+		/** Says which invoice an {@code ambiguous} or {@code unmatched} payment is for and marks it as paid. */
+		public CompletableFuture<Result<IntegrationOperation>> matchPayment(String id, String invoiceId) {
+			return http.request(HttpMethod.POST, BASE + "/" + CompaniesResource.encode(id) + "/match",
+					Map.of("invoiceId", invoiceId), null, null, UnwrapMode.DATA, IntegrationOperation.class);
+		}
+
+		/** Tries to issue the invoice of an operation again; a payment looks for its invoice again. */
 		public CompletableFuture<Result<IntegrationOperationRetry>> retry(String id) {
 			return http.request(HttpMethod.POST, BASE + "/" + CompaniesResource.encode(id) + "/retry", null, null,
 					null, UnwrapMode.DATA, IntegrationOperationRetry.class);
@@ -184,6 +208,26 @@ public final class IntegrationsResource {
 		public CompletableFuture<Result<JsonNode>> resolve(String id, Map<String, Object> params) {
 			return http.request(HttpMethod.POST, BASE + "/" + CompaniesResource.encode(id) + "/resolve",
 					params == null ? Map.of() : params, null, null, UnwrapMode.DATA, JsonNode.class);
+		}
+	}
+
+	/** Payments: {@code arquivix.integrations().payments()}. */
+	public static final class Payments {
+
+		private final HttpTransport http;
+
+		Payments(HttpTransport http) {
+			this.http = http;
+		}
+
+		/**
+		 * Payments whose {@code paymentMatch} is {@code ambiguous} (see {@code candidates}) or {@code unmatched},
+		 * newest first; {@code environment} {@code test} or {@code live}, {@code limit} 1 to 100.
+		 */
+		public CompletableFuture<Result<List<IntegrationUnmatchedPayment>>> listUnmatched(String environment,
+				Integer limit) {
+			return http.requestList(HttpMethod.GET, "/integrations/payments/unmatched", null,
+					Query.of("environment", environment, "limit", limit), IntegrationUnmatchedPayment.class);
 		}
 	}
 }
