@@ -10,7 +10,7 @@
 
 Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
-Full API reference: <https://notas.arquivix.com/en/docs>. OpenAPI contract (0.6.0, 146 operations): <https://notas.arquivix.com/openapi.json>.
+Full API reference: <https://notas.arquivix.com/en/docs>. OpenAPI contract (0.7.0, 147 operations): <https://notas.arquivix.com/openapi.json>.
 
 ## Install
 
@@ -18,7 +18,7 @@ Full API reference: <https://notas.arquivix.com/en/docs>. OpenAPI contract (0.6.
 <dependency>
   <groupId>com.arquivix.notas</groupId>
   <artifactId>arquivix-notas</artifactId>
-  <version>0.6.0</version>
+  <version>0.7.0</version>
 </dependency>
 ```
 
@@ -207,6 +207,14 @@ InvoicePix pix = ((Result.Ok<InvoicePix>) arquivix.invoices().pix(invoiceId).joi
 arquivix.invoices().markPaid(invoiceId).join(); // paidAt; unmarkPaid undoes it
 ```
 
+When the amount the customer pays is in doubt, the note goes without a Pix and `unavailable` says why (`code`, `message`). Each NFS-e may carry a due date and its own reminder (a null reminder follows the company setting; a null due date removes it), and the list filters what is still to receive (`payment`: `receivable`, `viewed`, `paid`; the overview counts `receivable`).
+
+```java
+arquivix.invoices().setPaymentTerms(invoiceId, "2026-12-20", true).join();
+// errors 409 ERROR_INVOICE_NOT_PAYABLE, 422 ERROR_PAYMENT_DUE_DATE_INVALID; null goes as null
+arquivix.invoices().list(null, null, null, null, null, null, null, null, "receivable", null, null).join(); // also viewed and paid
+```
+
 ### Payment reminder
 
 Off by default. When on, the customer of each NFS-e issued from then on gets at most 2 e-mails with the QR Code, the Pix copia e cola and the link of the note, while the note is authorized and not marked paid, and the company has a Pix key. The customer can stop them from the link in the e-mail.
@@ -332,11 +340,11 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 
 ## Resources
 
-All 146 operations of the contract are covered (`OperationCoverageTest` checks it against `src/test/resources/openapi.json`).
+All 147 operations of the contract are covered (`OperationCoverageTest` checks it against `src/test/resources/openapi.json`).
 
 - **companies**: create, get, update, remove, list, iterate, revenueSummary, getNfeSettings, updateNfeSettings, getPixKey, setPixKey, deletePixKey, getPaymentReminder, setPaymentReminder
 - **certificates**: upload, list, remove, procurador
-- **invoices**: create, createBatch, calculate, get, list, iterate, events, pdf, xml, downloadUrl, sendEmail, cancel, substitute, overview, review; NF-e/NFC-e: createNfe, validate, getByExternalId, resubmit, correct, discard, sync, eventXml, numbering, numberGaps, createInutilization, listInutilizations, inutilizationXml, pix, markPaid, unmarkPaid
+- **invoices**: create, createBatch, calculate, get, list, iterate, events, pdf, xml, downloadUrl, sendEmail, cancel, substitute, overview, review; NF-e/NFC-e: createNfe, validate, getByExternalId, resubmit, correct, discard, sync, eventXml, numbering, numberGaps, createInutilization, listInutilizations, inutilizationXml, pix, setPaymentTerms, markPaid, unmarkPaid
 - **cte**: readiness, create, list, iterate, get, resubmit, cancel, correct, discard, sync, events, eventXml, pdf, xml
 - **serviceCodes**: suggest
 - **emailPreferences**: get, update

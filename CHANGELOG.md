@@ -1,9 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (2026-12-04)
+
+Follows the public API contract of `spec/openapi.json` (147 operations; `info.version` 0.7.0). Every change is additive.
 
 ### Added
 
+- Due date and reminder per NFS-e: `invoices().setPaymentTerms(id, String dueDate, Boolean reminder)` (`PUT /invoices/{id}/payment-terms`, body `{dueDate, reminder}`, both required and nullable: null removes the date or follows the company reminder). Errors `409 ERROR_INVOICE_NOT_PAYABLE` and `422 ERROR_PAYMENT_DUE_DATE_INVALID`.
+- `Invoice.paymentDueDate` and `Invoice.paymentReminder`.
+- `invoices().list(...)` and `iterate(...)` overloads with `payment` (`receivable`, `viewed`, `paid`); `OverviewCounts.receivable`.
+- `InvoicePix.unavailable` (`InvoicePix.Unavailable(code, message)`): why a note goes without a Pix when the amount is in doubt.
+- `ServiceTaxProfile` carries the INSS withholding of the Simples Nacional Anexo IV (`inssWithholding`, `inssWithholdingService`, `inssWithholdingWaiver`).
 - `RevenueSummary.proximoDas()` (`RevenueSummary.NextDas`): the next DAS-MEI of a MEI (`vencimento` YYYY-MM-DD, `competencia` YYYY-MM, `adiadoPor` `sábado` | `domingo` | `feriado nacional` | null). Null outside the MEI. The record gains a component at the end, after `limiteBase`.
 
 ### Breaking
@@ -12,7 +19,7 @@
 
 ### Changed
 
-- The vendored contract follows the API again (`info.version` 0.6.0, 146 operations): `MunicipalityAgreement` status may be `no_national_issuer` (the municipality is not set up for the national issuers, E0039), and the descriptions of the calculation `pendencias` and of the agreement status were updated. The SDK keeps any status it does not know yet as it came. The contract notes `CHANGELOG.md` and `README.md` now sit next to the contract in `src/test/resources/`.
+- The vendored contract follows the API again (`info.version` 0.7.0, 147 operations): `MunicipalityAgreement` status may be `no_national_issuer` (the municipality is not set up for the national issuers, E0039), and the descriptions of the calculation `pendencias` and of the agreement status were updated. The SDK keeps any status it does not know yet as it came. The contract notes `CHANGELOG.md` and `README.md` now sit next to the contract in `src/test/resources/`.
 
 ## Unreleased
 
