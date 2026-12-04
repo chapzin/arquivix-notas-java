@@ -15,6 +15,8 @@ import java.util.List;
  * and the tops; {@code faturadoPorOrigem} has the total of each origin, and the limit fields always add both. {@code limiteBase} is
  * {@code producao}: the limit fields count only production notes (in the test environment they come from the
  * production company with the same CNPJ).
+ *
+ * <p>{@code proximoDas} is the next DAS-MEI of a MEI; null for any other regime.
  */
 public record RevenueSummary(
 		@JsonProperty("company_id") String companyId,
@@ -34,10 +36,22 @@ public record RevenueSummary(
 		@JsonProperty("aviso_ano_anterior") String avisoAnoAnterior,
 		@JsonProperty("top_clientes") List<TopCustomer> topClientes,
 		@JsonProperty("top_servicos") List<TopService> topServicos,
-		@JsonProperty("limite_base") String limiteBase) {
+		@JsonProperty("limite_base") String limiteBase,
+		@JsonProperty("proximo_das") NextDas proximoDas) {
 
 	/** Year total of each origin: issued in Arquivix Notas and imported from the national portal. */
 	public record ByOrigin(Double arquivix, Double externa) {}
+
+	/**
+	 * The next DAS-MEI, seen from today (Brasília time).
+	 *
+	 * @param vencimento due date, YYYY-MM-DD: day 20, or the next business day when the 20th falls on a Saturday,
+	 *     Sunday or national holiday
+	 * @param competencia the month this DAS pays, YYYY-MM
+	 * @param adiadoPor why the due date left the 20th ({@code sábado}, {@code domingo} or {@code feriado nacional});
+	 *     null when it did not
+	 */
+	public record NextDas(String vencimento, String competencia, @JsonProperty("adiado_por") String adiadoPor) {}
 
 	/** A customer among the largest of the year. */
 	public record TopCustomer(String nome, Double total) {}

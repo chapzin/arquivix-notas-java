@@ -107,4 +107,19 @@ class ApiV050Test extends TestHarness {
 		assertThat(summary.excessoEfeito()).isNull();
 		assertThat(summary.avisoAnoAnterior()).isNull();
 	}
+
+	@Test
+	void revenueSummaryOfAMeiCarriesTheNextDas() throws Exception {
+		enqueueJson(200, revenueSummary("MEI", "atencao", "\"excesso\":null,\"proximo_das\":"
+				+ "{\"vencimento\":\"2026-12-21\",\"competencia\":\"2026-11\",\"adiado_por\":\"domingo\"}"));
+		RevenueSummary summary = await(arquivix().companies().revenueSummary("c1", null));
+		assertThat(summary.proximoDas()).isEqualTo(new RevenueSummary.NextDas("2026-12-21", "2026-11", "domingo"));
+	}
+
+	@Test
+	void revenueSummaryOutsideTheMeiHasNoNextDas() throws Exception {
+		enqueueJson(200, revenueSummary("Lucro Presumido", "ok", "\"excesso\":null,\"proximo_das\":null"));
+		RevenueSummary summary = await(arquivix().companies().revenueSummary("c1", null));
+		assertThat(summary.proximoDas()).isNull();
+	}
 }

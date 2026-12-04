@@ -170,6 +170,7 @@ RevenueSummary summary = ((Result.Ok<RevenueSummary>) arquivix.companies()
         .revenueSummary(companyId, 2026).join()).data();
 // summary.faturadoAno(), limiteVigente(), percentualUsado(), faixa(), porMes() (12 months)
 // summary.excesso() ("ate_20", "acima_20" or null), excessoEfeito(), avisoAnoAnterior() (MEI above the limit; all three null outside the MEI)
+// summary.proximoDas(): NextDas[vencimento=2026-12-21, competencia=2026-11, adiadoPor=domingo] (next DAS-MEI; null outside the MEI)
 ```
 
 `faixa` is `ok`, `atencao`, `passou` or `null`; the field names follow the API (Portuguese, snake_case on the wire). The NFS-e the company issued outside Arquivix Notas, imported from the national portal, count too: `revenueSummary(companyId, 2026, "externa")` filters by `origem` (`todas`, `arquivix`, `externa`), `faturadoPorOrigem()` has both totals, and the limit fields always add both origins. `limiteBase()` is `producao`: the limit fields count only production notes.

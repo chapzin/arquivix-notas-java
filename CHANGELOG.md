@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- `RevenueSummary.proximoDas()` (`RevenueSummary.NextDas`): the next DAS-MEI of a MEI (`vencimento` YYYY-MM-DD, `competencia` YYYY-MM, `adiadoPor` `sábado` | `domingo` | `feriado nacional` | null). Null outside the MEI. The record gains a component at the end, after `limiteBase`.
+
 ### Changed
 
 - The vendored contract follows the API again (`info.version` 0.6.0, 146 operations): `MunicipalityAgreement` status may be `no_national_issuer` (the municipality is not set up for the national issuers, E0039), and the descriptions of the calculation `pendencias` and of the agreement status were updated. The SDK keeps any status it does not know yet as it came. The contract notes `CHANGELOG.md` and `README.md` now sit next to the contract in `src/test/resources/`.

@@ -36,6 +36,7 @@ RevenueSummary resumo = arquivix.companies().revenueSummary(empresaId, 2026).joi
 // resumo.faturadoAno(), resumo.limiteVigente(), resumo.percentualUsado(),
 // resumo.faixa() ("ok", "atencao", "passou" ou null), resumo.porMes() (12 meses)
 // resumo.excesso() ("ate_20", "acima_20" ou null), resumo.excessoEfeito(), resumo.avisoAnoAnterior() (MEI acima do limite; os três nulos fora do MEI)
+// resumo.proximoDas(): NextDas[vencimento=2026-12-21, competencia=2026-11, adiadoPor=domingo] (próximo DAS-MEI; null fora do MEI)
 ```
 
 Soma as NFS-e autorizadas do ano pela data de competência e compara com o limite do regime. Sem o ano, usa o ano corrente. `faixa` vale `ok`, `atencao` (a partir de 80% do limite), `passou` ou nulo quando não há limite.
