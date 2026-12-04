@@ -46,7 +46,7 @@ import com.arquivix.notas.nfse.types.UpsertFiscalProfile;
 import com.arquivix.notas.nfse.types.WebhookCreateParams;
 
 /**
- * Contract coverage: loads the vendored {@code openapi.json} (contract 0.6.0, 146 operations) and checks that every
+ * Contract coverage: loads the vendored {@code openapi.json} (contract 0.7.0, 147 operations) and checks that every
  * {@code operationId} is implemented and that calling the SDK method sends the HTTP method and path
  * the contract declares, with the {@code x-api-key} header, the required query parameters and the
  * {@code Idempotency-Key} header on the operations that take it.
@@ -230,6 +230,7 @@ class OperationCoverageTest extends TestHarness {
 		op("invoices_getPix", "invoices().pix", c -> c.invoices().pix(ID));
 		op("invoices_markPaid", "invoices().markPaid", c -> c.invoices().markPaid(ID));
 		op("invoices_unmarkPaid", "invoices().unmarkPaid", c -> c.invoices().unmarkPaid(ID));
+		op("invoices_setPaymentTerms", "invoices().setPaymentTerms", c -> c.invoices().setPaymentTerms(ID, "2026-12-20", null));
 		op("serviceCodes_suggest", "serviceCodes().suggest", c -> c.serviceCodes().suggest("sites", ID));
 		op("companies_revenueSummary", "companies().revenueSummary", c -> c.companies().revenueSummary(ID, 2026));
 		op("companies_getPaymentReminder", "companies().getPaymentReminder",
@@ -305,9 +306,9 @@ class OperationCoverageTest extends TestHarness {
 	}
 
 	@Test
-	void theContractIsVersion060With146Operations() throws Exception {
-		assertThat(spec().get("info").get("version").asText()).isEqualTo("0.6.0");
-		assertThat(operations()).hasSize(146);
+	void theContractIsVersion070With147Operations() throws Exception {
+		assertThat(spec().get("info").get("version").asText()).isEqualTo("0.7.0");
+		assertThat(operations()).hasSize(147);
 	}
 
 	@Test

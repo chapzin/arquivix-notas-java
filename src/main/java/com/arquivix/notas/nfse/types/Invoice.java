@@ -39,6 +39,10 @@ public record Invoice(
 	String lastErrorProvider,
 	Long nfseNumber,
 	String paidAt,
+	/** When the customer should pay (YYYY-MM-DD), set with {@code invoices().setPaymentTerms}, or null. */
+	String paymentDueDate,
+	/** The reminder of this note: true or false overrides the company setting, null follows it. */
+	Boolean paymentReminder,
 	String portalFlag,
 	String scheduledFor,
 	ServiceSnapshot serviceSnapshot,

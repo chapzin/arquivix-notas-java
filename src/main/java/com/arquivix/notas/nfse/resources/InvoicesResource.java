@@ -303,6 +303,33 @@ public final class InvoicesResource {
 		return http.list(BASE, query, UnwrapMode.NONE, Invoice.class);
 	}
 
+	/**
+	 * Lists one page of invoices with every filter, {@code payment} included: {@code receivable} (authorized, not
+	 * paid), {@code viewed} (not paid, the customer opened the link) or {@code paid}. NFS-e only.
+	 */
+	public CompletableFuture<Result<Paginated<Invoice>>> list(
+			String companyId, String status, String from, String to, String externalId, String customerTaxId,
+			String type, String origin, String payment, Integer limit, String cursor) {
+		Map<String, Object> query = listQuery(companyId, status, from, to, externalId, limit, cursor);
+		query.put("customerTaxId", customerTaxId);
+		query.put("type", type);
+		query.put("origin", origin);
+		query.put("payment", payment);
+		return http.list(BASE, query, UnwrapMode.NONE, Invoice.class);
+	}
+
+	/** Walks every page of invoices with every filter lazily (same exception to the never-throw rule). */
+	public Stream<Invoice> iterate(
+			String companyId, String status, String from, String to, String externalId, String customerTaxId,
+			String type, String origin, String payment, Integer limit, String cursor) {
+		Map<String, Object> query = listQuery(companyId, status, from, to, externalId, limit, cursor);
+		query.put("customerTaxId", customerTaxId);
+		query.put("type", type);
+		query.put("origin", origin);
+		query.put("payment", payment);
+		return http.iterate(BASE, query, UnwrapMode.NONE, Invoice.class);
+	}
+
 	/** Issues an NF-e or NFC-e (body with {@code type} {@code nfe} or {@code nfce}). Homologação only for now. */
 	public CompletableFuture<Result<JsonNode>> createNfe(Object body, String idempotencyKey) {
 		return http.request(HttpMethod.POST, BASE, body, null, idempotencyKey, UnwrapMode.DATA, JsonNode.class);
@@ -336,10 +363,26 @@ public final class InvoicesResource {
 				Map.of("correction", correction), null, null, UnwrapMode.DATA, JsonNode.class);
 	}
 
-	/** Static Pix of the net amount of an authorized note (key of the company, no reconciliation). */
+	/**
+	 * Static Pix of an authorized note (key of the company, no reconciliation); {@code unavailable} says why a
+	 * note goes without one.
+	 */
 	public CompletableFuture<Result<InvoicePix>> pix(String id) {
 		return http.request(HttpMethod.GET, BASE + "/" + encode(id) + "/pix", null, null, null, UnwrapMode.DATA,
 				InvoicePix.class);
+	}
+
+	/**
+	 * Sets the due date ({@code YYYY-MM-DD}, or null to remove it) and the payment reminder ({@code true},
+	 * {@code false}, or null to follow the company setting) of one NFS-e. Both keys are always sent. Errors:
+	 * 409 {@code ERROR_INVOICE_NOT_PAYABLE}, 422 {@code ERROR_PAYMENT_DUE_DATE_INVALID}.
+	 */
+	public CompletableFuture<Result<Invoice>> setPaymentTerms(String id, String dueDate, Boolean reminder) {
+		Map<String, Object> body = new LinkedHashMap<>();
+		body.put("dueDate", dueDate);
+		body.put("reminder", reminder);
+		return http.request(HttpMethod.PUT, BASE + "/" + encode(id) + "/payment-terms", body, null, null,
+				UnwrapMode.DATA, Invoice.class);
 	}
 
 	/** Marks the note paid by hand ({@code paidAt}); nothing is reconciled automatically. */

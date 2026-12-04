@@ -5,4 +5,6 @@ public record OverviewCounts(
 	Double processing,
 	Double rejected,
 	Double viewed,
-	Double paid) {}
+	Double paid,
+	/** Authorized NFS-e not marked paid yet (list them with {@code payment} {@code receivable}). */
+	Double receivable) {}

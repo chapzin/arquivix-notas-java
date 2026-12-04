@@ -26,4 +26,10 @@ public record ServiceTaxProfile(
 	String serviceCode,
 	String tenantId,
 	String withholdingPolicy,
-	WithholdingRates withholdingRates) {}
+	WithholdingRates withholdingRates,
+	/** Simples Nacional Anexo IV only: {@code NONE}, {@code LABOR_ASSIGNMENT} or {@code CONTRACT_WORK} (11% INSS). */
+	String inssWithholding,
+	/** Inciso of IN RFB 2.110/2022, art. 111 ({@code ART111_I..VI}) or 112 ({@code ART112_I..XXIV}), or null. */
+	String inssWithholdingService,
+	/** Waiver of IN RFB 2.110/2022, art. 115: {@code NONE}, {@code ART115_II} or {@code ART115_III}. */
+	String inssWithholdingWaiver) {}
