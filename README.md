@@ -18,7 +18,7 @@ Full API reference: <https://notas.arquivix.com/en/docs>. OpenAPI contract (0.8.
 <dependency>
   <groupId>com.arquivix.notas</groupId>
   <artifactId>arquivix-notas</artifactId>
-  <version>0.8.0</version>
+  <version>0.9.0</version>
 </dependency>
 ```
 
@@ -312,10 +312,18 @@ Result<Certificate> cert = arquivix.certificates().upload("comp_1", p12, "senha"
 
 ### Verify webhook signatures
 
+Every delivery carries `X-Arquivix-Timestamp` (Unix seconds of that attempt) and `X-Arquivix-Signature-V1: v1=<hex>`, the HMAC-SHA256 of `<timestamp>.<raw body>` with the webhook secret. `ArquivixWebhooks.verifySignatureV1` checks the HMAC in constant time and rejects a timestamp more than 5 minutes away from your clock (default 300 seconds; an overload takes `Instant now` and `Duration tolerance`), so a captured request cannot be replayed.
+
 ```java
-// rawBody: the request body bytes exactly as received; the header is X-Arquivix-Signature.
-boolean ok = ArquivixWebhooks.verifySignature(rawBody, signatureHeader, "whsec_xxx");
+// rawBody: the request body bytes exactly as received.
+boolean ok = ArquivixWebhooks.verifySignatureV1(
+        rawBody,
+        request.getHeader("X-Arquivix-Timestamp"),
+        request.getHeader("X-Arquivix-Signature-V1"),
+        "whsec_xxx");
 ```
+
+`ArquivixWebhooks.verifySignature` (header `X-Arquivix-Signature: sha256=<hex>`, HMAC of the body only) is deprecated: it has no timestamp, and the API sends that header only until 2027-06-30. Move to `ArquivixWebhooks.verifySignatureV1`.
 
 `Webhook.WEBHOOK_EVENTS` lists the 12 events you can subscribe to. The `webhook.test` event is only sent by `webhooks().test(id)`. Deduplicate by the event id: the same event can be delivered more than once.
 

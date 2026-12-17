@@ -12,7 +12,7 @@ Contrato: OpenAPI 0.8.0, 150 operações, cópia em [`src/test/resources/openapi
 <dependency>
   <groupId>com.arquivix.notas</groupId>
   <artifactId>arquivix-notas</artifactId>
-  <version>0.8.0</version>
+  <version>0.9.0</version>
 </dependency>
 ```
 
@@ -134,6 +134,22 @@ arquivix.notificationPreferences().update(new NotificationPreferences.Push(null,
 ```java
 arquivix.emailPreferences().update(false).join();
 ```
+
+## Verificar a assinatura do webhook
+
+Cada entrega traz `X-Arquivix-Timestamp` (segundos Unix daquela tentativa) e `X-Arquivix-Signature-V1: v1=<hex>`, o HMAC-SHA256 de `<timestamp>.<corpo bruto>` com o secret do webhook. `ArquivixWebhooks.verifySignatureV1` confere o HMAC em tempo constante e recusa um timestamp a mais de 5 minutos do seu relógio (padrão 300 segundos; uma sobrecarga recebe `Instant now` e `Duration tolerance`): assim uma requisição capturada não pode ser repetida.
+
+```java
+// rawBody: os bytes do corpo como chegaram.
+boolean ok = ArquivixWebhooks.verifySignatureV1(
+        rawBody,
+        request.getHeader("X-Arquivix-Timestamp"),
+        request.getHeader("X-Arquivix-Signature-V1"),
+        "whsec_xxx");
+// Descarte repetidos pelo id do evento: o mesmo evento pode chegar mais de uma vez.
+```
+
+`ArquivixWebhooks.verifySignature` (cabeçalho `X-Arquivix-Signature: sha256=<hex>`, HMAC só do corpo) está obsoleto: não tem timestamp, e a API só manda esse cabeçalho até 30/06/2027. Passe para o `ArquivixWebhooks.verifySignatureV1`.
 
 ## Usar com assistentes de IA (MCP)
 
